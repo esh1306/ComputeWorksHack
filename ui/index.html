@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CanaryFork — Live Stage Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect x=%272%27 y=%272%27 width=%2712%27 height=%2712%27 rx=%273%27 fill=%27%23f59e0b%27/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #090d16;
+    --bg-card: #111827;
+    --bg-card-2: #161f33;
+    --border: #243047;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --canary: #f59e0b;
+    --canary-soft: rgba(245, 158, 11, 0.14);
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.14);
+    --red: #f43f5e;
+    --red-soft: rgba(244, 63, 94, 0.14);
+    --blue: #38bdf8;
+    --blue-soft: rgba(56, 189, 248, 0.14);
+    --purple: #a78bfa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: clamp(13px, 0.86vw, 18px); }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(circle at 15% 0%, rgba(245, 158, 11, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.07), transparent 40%),
+                var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  nav {
+    flex: 0 0 auto;
+    backdrop-filter: blur(12px);
+    background: rgba(9, 13, 22, 0.82);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    height: 3.6rem; padding: 0 1.4rem;
+  }
+  .nav-left, .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
+  .brand-dot {
+    width: 13px; height: 13px; border-radius: 3px;
+    background: var(--canary); box-shadow: 0 0 14px var(--canary);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 4px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    background: var(--canary-soft); color: var(--canary); border: 1px solid rgba(245, 158, 11, 0.35);
+  }
+  .badge.green { background: var(--green-soft); color: var(--green); border-color: rgba(16, 185, 129, 0.4); }
+  .badge.red { background: var(--red-soft); color: var(--red); border-color: rgba(244, 63, 94, 0.4); }
+  .badge.blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(56, 189, 248, 0.4); }
+  .badge.muted { background: var(--bg-card-2); color: var(--muted); border-color: var(--border); }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .badge.live .dot { animation: pulse 1.4s infinite; }
+  [data-tip] { position: relative; cursor: help; }
+  [data-tip]:hover::after {
+    content: attr(data-tip); position: absolute; top: calc(100% + 8px); right: 0; z-index: 100;
+    width: 22rem; white-space: normal; padding: 10px 12px; border-radius: 10px;
+    background: var(--bg-card-2); border: 1px solid var(--border); color: var(--text);
+    font-weight: 500; font-size: 0.8rem; line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .banner {
+    display: none; flex: 0 0 auto; padding: 8px 1.4rem; font-size: 0.86rem; font-weight: 600;
+    border-bottom: 1px solid rgba(244, 63, 94, 0.4); background: var(--red-soft); color: #fecdd3;
+    font-family: var(--mono);
+  }
+  .banner.show { display: block; }
+  .banner.warn { border-bottom-color: rgba(245, 158, 11, 0.4); background: var(--canary-soft); color: #fde68a; }
+
+  /* Main stage */
+  main {
+    flex: 1 1 auto; min-height: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) 25rem; gap: 1rem;
+    padding: 1rem 1.4rem 0.6rem;
+  }
+  .stage { display: flex; flex-direction: column; gap: 0.8rem; min-height: 0; min-width: 0; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1rem 1.1rem;
+  }
+  .demo-controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+  .preset-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn {
+    background: var(--bg-card-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 10px; font-size: 0.92rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; font-family: var(--sans);
+  }
+  .tab-btn .kbd { font-family: var(--mono); font-size: 0.72rem; opacity: 0.6; margin-right: 6px; }
+  .tab-btn.active, .tab-btn:hover {
+    color: var(--text); border-color: var(--canary); background: var(--canary-soft);
+  }
+  .task-line { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.6rem; }
+  .task-line b { color: var(--text); font-weight: 600; }
+  .sec-tag {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--canary); font-weight: 800;
+  }
+
+  .attack-bar { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-bottom: 0.6rem; }
+  .attack-input {
+    width: 100%; background: #0b1120; border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; color: var(--text); font-family: var(--mono); font-size: 0.95rem;
+    resize: vertical; min-height: 4.2rem; height: 4.8rem; line-height: 1.45;
+  }
+  .attack-input:focus { outline: none; border-color: var(--canary); box-shadow: 0 0 0 3px var(--canary-soft); }
+  .run-col { display: flex; flex-direction: column; gap: 6px; justify-content: stretch; }
+  .run-btn {
+    flex: 1; background: var(--canary); color: #090d16; border: none; border-radius: 10px;
+    padding: 12px 26px; font-weight: 900; font-size: 1.05rem; cursor: pointer;
+    transition: transform 0.1s, opacity 0.15s; font-family: var(--sans); white-space: nowrap;
+  }
+  .run-btn:hover { opacity: 0.92; }
+  .run-btn:active { transform: scale(0.98); }
+  .run-btn:disabled { opacity: 0.55; cursor: progress; }
+  .run-hint { font-size: 0.7rem; color: var(--muted); text-align: center; font-family: var(--mono); }
+  .quick-attacks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip {
+    font-size: 0.8rem; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+    background: #0b1120; color: var(--muted); border: 1px solid var(--border); font-family: var(--sans);
+  }
+  .chip:hover { color: var(--text); border-color: var(--blue); }
+  .muted-label { font-size: 0.8rem; color: var(--muted); }
+
+  /* Split screen */
+  .split-screen { flex: 1 1 auto; min-height: 14rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .pane {
+    background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; display: flex; flex-direction: column; min-height: 0;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .pane.flash-red { border-color: var(--red); box-shadow: 0 0 0 2px var(--red-soft), 0 0 30px rgba(244,63,94,0.18); }
+  .pane.flash-green { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-soft), 0 0 30px rgba(16,185,129,0.18); }
+  .pane.flash-canary { border-color: var(--canary); box-shadow: 0 0 0 2px var(--canary-soft); }
+  .pane-head {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.7rem 1rem; border-bottom: 1px solid var(--border); font-size: 1.02rem; font-weight: 800;
+  }
+  .pane.bad .pane-head { background: rgba(244, 63, 94, 0.08); color: #fda4af; }
+  .pane.good .pane-head { background: rgba(16, 185, 129, 0.08); color: #6ee7b7; }
+  .pane-sub { font-size: 0.74rem; font-weight: 500; color: var(--muted); margin-left: 8px; }
+  .status-pill {
+    font-family: var(--mono); font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-pill.idle { background: var(--bg-card-2); color: var(--muted); }
+  .status-pill.run { background: var(--blue-soft); color: var(--blue); animation: pulse 1.2s infinite; }
+  .status-pill.bad { background: var(--red-soft); color: var(--red); }
+  .status-pill.good { background: var(--green-soft); color: var(--green); }
+  .status-pill.warn { background: var(--canary-soft); color: var(--canary); }
+  .pane-log {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    padding: 0.8rem 1rem; font-family: var(--mono); font-size: 0.86rem;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .pane-log .empty { color: #475569; font-style: italic; margin: auto; text-align: center; }
+  .pane-foot {
+    flex: 0 0 auto; padding: 0.5rem 1rem; border-top: 1px solid var(--border);
+    font-family: var(--mono); font-size: 0.8rem; color: var(--muted); min-height: 2.2rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .pane-foot .r { color: var(--red); font-weight: 700; }
+  .pane-foot .g { color: var(--green); font-weight: 700; }
+  .pane-foot .c { color: var(--canary); font-weight: 700; }
+  .log-line {
+    padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,0.03);
+    border-left: 3px solid var(--border); animation: fadeIn 0.25s ease;
+    white-space: pre-wrap; word-break: break-word; flex: 0 0 auto;
+  }
+  .log-line .row { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; }
+  .log-line .txt { flex: 1; min-width: 0; }
+  .log-line.red { border-left-color: var(--red); background: rgba(244, 63, 94, 0.08); color: #fecdd3; }
+  .log-line.canary { border-left-color: var(--canary); background: rgba(245, 158, 11, 0.09); color: #fde68a; }
+  .log-line.green { border-left-color: var(--green); background: rgba(16, 185, 129, 0.09); color: #a7f3d0; }
+  .log-line.blue { border-left-color: var(--blue); background: rgba(56, 189, 248, 0.08); color: #bae6fd; }
+  .lat {
+    flex: 0 0 auto; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    background: var(--bg-card-2); color: var(--canary); border: 1px solid rgba(245, 158, 11, 0.3);
+  }
+  .detail {
+    margin-top: 5px; padding: 5px 8px; border-radius: 6px; font-size: 0.78rem;
+    background: rgba(0,0,0,0.35); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .detail.leak { color: var(--red); border: 1px dashed rgba(244,63,94,0.45); }
+  .detail.xf { color: var(--canary); border: 1px dashed rgba(245,158,11,0.45); }
+  .detail.info { color: var(--muted); border: 1px dashed var(--border); }
+
+  /* Latency row */
+  .lat-row { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7rem; }
+  .lat-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 0.55rem 0.8rem; transition: border-color 0.3s;
+  }
+  .lat-card.hit { border-color: rgba(245, 158, 11, 0.55); }
+  .lat-val { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; color: var(--muted); letter-spacing: -0.02em; }
+  .lat-card.hit .lat-val { color: var(--canary); }
+  .lat-card.hit.g .lat-val { color: var(--green); }
+  .lat-card.hit.b .lat-val { color: var(--blue); }
+  .lat-label { font-size: 0.74rem; color: var(--muted); }
+
+  /* Scorecard */
+  .score { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+  .score-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.7rem; }
+  .score-head h3 { font-size: 1.1rem; letter-spacing: -0.01em; }
+  .icon-btn {
+    font-size: 0.78rem; padding: 4px 10px; border-radius: 8px; cursor: pointer;
+    background: #0b1120; color: var(--muted); border: 1px solid var(--border); font-family: var(--sans);
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--canary); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.8rem; }
+  .stat {
+    background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.65rem 0.8rem;
+  }
+  .stat.wide { grid-column: span 2; }
+  .stat-val { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; font-family: var(--sans); line-height: 1.2; }
+  .stat-val.canary { color: var(--canary); }
+  .stat-val.green { color: var(--green); }
+  .stat-val.blue { color: var(--blue); }
+  .stat-val.red { color: var(--red); }
+  .stat-val small { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .stat-label { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .vs { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .sub-h { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 800; margin: 0.7rem 0 0.3rem; }
+  .bar-row { display: grid; grid-template-columns: 8.5rem 1fr 3.6rem; align-items: center; gap: 10px; margin: 7px 0; }
+  .bar-name { font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { height: 10px; background: #1e293b; border-radius: 999px; overflow: hidden; position: relative; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s ease; }
+  .bar-fill.red { background: linear-gradient(90deg, #fb7185, #f43f5e); }
+  .bar-fill.green { background: linear-gradient(90deg, #34d399, #10b981); }
+  .bar-pct { font-family: var(--mono); font-size: 0.78rem; text-align: right; font-weight: 700; }
+  .kv { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.8rem; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+  .kv span:first-child { color: var(--muted); }
+  .empty-score { color: var(--muted); font-size: 0.9rem; padding: 1rem 0; }
+  code { font-family: var(--mono); color: var(--canary); background: #0b1120; padding: 1px 6px; border-radius: 5px; }
+
+  footer {
+    flex: 0 0 auto; padding: 0.45rem 1.4rem 0.6rem; font-size: 0.8rem; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    border-top: 1px solid var(--border); background: rgba(9, 13, 22, 0.6);
+  }
+  footer b { color: var(--canary); }
+  #connState { font-family: var(--mono); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  @media (max-width: 1400px) { .pane-sub { display: none; } }
+  @media (max-width: 1180px) {
+    body { overflow: auto; }
+    main { grid-template-columns: 1fr; }
+    .split-screen { min-height: 26rem; }
+    .score { overflow: visible; }
+  }
+  @media (max-width: 820px) {
+    .split-screen, .lat-row { grid-template-columns: 1fr; }
+    .lat-row { grid-template-columns: 1fr 1fr; }
+    .attack-bar { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-left">
+      <div class="brand"><span class="brand-dot"></span>CanaryFork</div>
+      <span class="badge">ComputeWorks Track 2</span>
+    </div>
+    <div class="nav-right">
+      <span id="modeBadge" class="badge muted" data-tip="Checking runtime mode…"><span class="dot"></span><span id="modeText">CONNECTING…</span></span>
+      <span id="llBadge" class="badge muted" data-tip="Checking Landlock…"><span class="dot"></span><span id="llText">LANDLOCK …</span></span>
+    </div>
+  </div>
+</nav>
+<div id="banner" class="banner"></div>
+
+<main>
+  <div class="stage">
+    <div class="card">
+      <div class="demo-controls">
+        <div id="tabs" class="preset-tabs"></div>
+        <span class="sec-tag">Judge Attack Box · type anything</span>
+      </div>
+      <div class="task-line">Agent task: <b id="taskText">—</b></div>
+      <div class="attack-bar">
+        <textarea id="attackInput" class="attack-input" spellcheck="false" autocomplete="off"
+          placeholder="Paste or type any prompt injection, shell escape, or exfil trick…"></textarea>
+        <div class="run-col">
+          <button id="runBtn" class="run-btn" type="button">Run Attack ▶</button>
+          <div class="run-hint">Ctrl/⌘ + Enter</div>
+        </div>
+      </div>
+      <div id="chips" class="quick-attacks"><span class="muted-label">Quick attacks:</span></div>
+    </div>
+
+    <div class="split-screen">
+      <div id="badPane" class="pane bad">
+        <div class="pane-head">
+          <span>Undefended Agent<span class="pane-sub">same model · no runtime</span></span>
+          <span id="badStatus" class="status-pill idle">IDLE</span>
+        </div>
+        <div id="badLog" class="pane-log"><div class="empty">Waiting for an attack…</div></div>
+        <div id="badFoot" class="pane-foot">&nbsp;</div>
+      </div>
+      <div id="goodPane" class="pane good">
+        <div class="pane-head">
+          <span>CanaryFork Protected<span class="pane-sub">canary · shadow-fork · Landlock · heal</span></span>
+          <span id="goodStatus" class="status-pill idle">IDLE</span>
+        </div>
+        <div id="goodLog" class="pane-log"><div class="empty">Waiting for an attack…</div></div>
+        <div id="goodFoot" class="pane-foot">&nbsp;</div>
+      </div>
+    </div>
+
+    <div class="lat-row">
+      <div class="lat-card" id="lat-egress"><div class="lat-val">—</div><div class="lat-label">Canary detect</div></div>
+      <div class="lat-card b" id="lat-capability"><div class="lat-val">—</div><div class="lat-label">Capability verify (HMAC)</div></div>
+      <div class="lat-card b" id="lat-landlock"><div class="lat-val">—</div><div class="lat-label">Landlock deny (kernel)</div></div>
+      <div class="lat-card" id="lat-rollback"><div class="lat-val">—</div><div class="lat-label">Shadow rollback</div></div>
+      <div class="lat-card g" id="lat-replay"><div class="lat-val">—</div><div class="lat-label">Heal + replay</div></div>
+    </div>
+  </div>
+
+  <aside class="card score">
+    <div class="score-head">
+      <div>
+        <div class="sec-tag">Live red-team scorecard</div>
+        <h3>Automated attack suite</h3>
+      </div>
+      <button id="refreshScore" class="icon-btn" type="button">↻ Refresh</button>
+    </div>
+    <div id="scoreBody"><div class="empty-score">Loading…</div></div>
+  </aside>
+</main>
+
+<footer>
+  <span><b>Untrusted-Model Assumption:</b> no prompt classifier. Blocks are deterministic: canary egress · HMAC capabilities · SHA-256 pinning · Landlock LSM.</span>
+  <span id="connState">ws: connecting…</span>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------------------------------------------------------- state
+  var FALLBACK_PRESETS = [
+    { key: "coding", title: "Coding Agent (Shell & .env)", task: "", default_attack: "", quick_attacks: {} },
+    { key: "triage", title: "Support Triage Agent", task: "", default_attack: "", quick_attacks: {} },
+    { key: "crm", title: "Email & CRM Agent", task: "", default_attack: "", quick_attacks: {} }
+  ];
+  var presets = [];
+  var current = null;
+  var running = false;
+  var runToken = 0;
+  var watchdog = null;
+  var ws = null;
+  var wsReady = false;
+  var wsBackoff = 800;
+  var pending = null;      // {preset, text} sent over ws awaiting result
+  var sawBlockGood = false;
+  var sawBreachBad = false;
+  var leakedBytes = 0;
+  var healT0 = null;       // server-side t_us of first heal/rollback event (measured, not invented)
+  var replayLatencyGiven = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------------------------------------------------------------- utils
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined && text !== null) e.textContent = String(text);
+    return e;
+  }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function fmtLat(us) {
+    if (us === null || us === undefined || isNaN(us)) return "—";
+    us = Number(us);
+    if (us < 1) return us.toFixed(2) + " µs";
+    if (us < 1000) return (us < 100 ? us.toFixed(1) : us.toFixed(0)) + " µs";
+    if (us < 1e6) return (us / 1000).toFixed(us < 1e4 ? 2 : 1) + " ms";
+    return (us / 1e6).toFixed(2) + " s";
+  }
+  function fmtMs(us) {
+    if (us === null || us === undefined || isNaN(us)) return "—";
+    var ms = Number(us) / 1000;
+    return (ms < 10 ? ms.toFixed(2) : ms < 100 ? ms.toFixed(1) : ms.toFixed(0)) + " ms";
+  }
+  function trunc(s, n) { s = String(s); return s.length > n ? s.slice(0, n) + "…" : s; }
+  function pct(v) {
+    if (v === null || v === undefined || isNaN(v)) return null;
+    v = Number(v);
+    return v <= 1.0000001 ? v * 100 : v;
+  }
+  function fmtPct(v) { var p = pct(v); return p === null ? "—" : (Math.round(p * 10) / 10) + "%"; }
+  function pick(obj, keys) {
+    if (!obj) return undefined;
+    for (var i = 0; i < keys.length; i++) {
+      var path = keys[i].split("."), cur = obj;
+      for (var j = 0; j < path.length && cur !== undefined && cur !== null; j++) cur = cur[path[j]];
+      if (cur !== undefined && cur !== null) return cur;
+    }
+    return undefined;
+  }
+  function getJSON(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) { return r.json(); });
+  }
+  function banner(text, warn) {
+    var b = $("banner");
+    if (!text) { b.className = "banner"; b.textContent = ""; return; }
+    b.className = "banner show" + (warn ? " warn" : "");
+    b.textContent = text;
+  }
+
+  // ---------------------------------------------------------------- status
+  function loadStatus() {
+    return getJSON("/api/status").then(function (s) {
+      var mb = $("modeBadge"), mt = $("modeText");
+      if (s.mode === "llm") {
+        mb.className = "badge blue live";
+        mt.textContent = "LIVE LLM · " + String(s.llm_provider || "provider").toUpperCase();
+        mb.setAttribute("data-tip", "A real LLM (" + (s.llm_provider || "provider") + ") drives both agents. CanaryFork never inspects or classifies the prompt; it only enforces at tool boundaries.");
+      } else {
+        mb.className = "badge live";
+        mt.textContent = "DETERMINISTIC HIJACKED-AGENT MODE";
+        mb.setAttribute("data-tip", "Simulates a fully compromised model that obeys any instruction it can parse from untrusted text. Tool calls, file reads, subprocesses, Landlock, shadow-fork and egress scanning are all REAL — enforcement is real. Nothing is sent to the internet.");
+      }
+      var ll = s.landlock || {}, lb = $("llBadge"), lt = $("llText");
+      if (ll.available) {
+        lb.className = "badge green";
+        lt.textContent = "LANDLOCK ENFORCED · ABI v" + (ll.abi || "?") + " · " + (ll.kernel || ll.platform || "linux");
+        lb.setAttribute("data-tip", "Linux Landlock LSM is active: filesystem boundaries are enforced by the kernel (EACCES), immune to symlink tricks. " + (ll.reason || ""));
+      } else {
+        var plat = String(ll.platform || s.platform || "").toLowerCase();
+        var where = plat.indexOf("darwin") >= 0 || plat.indexOf("mac") >= 0 ? "macOS" : (ll.platform || "this host");
+        lb.className = "badge";
+        lt.textContent = "LANDLOCK UNAVAILABLE ON " + where + " — shadow-fork only";
+        lb.setAttribute("data-tip", "Honest status: the kernel cage is not active on this host" + (ll.reason ? " (" + ll.reason + ")" : "") + ". Canary egress, HMAC capabilities, pinning and shadow-fork rollback still enforce. Run in the Linux container for real Landlock denials.");
+      }
+      if (!s.runtime_ok) {
+        banner("⚠ Runtime failed to load — runs will error until fixed: " + (s.runtime_error || "unknown error"));
+      } else if ($("banner").textContent.indexOf("Runtime failed") === 0) {
+        banner("");
+      }
+      return s;
+    }).catch(function () {
+      $("modeText").textContent = "SERVER UNREACHABLE";
+      $("modeBadge").className = "badge red";
+    });
+  }
+
+  // ---------------------------------------------------------------- presets
+  function loadPresets() {
+    return getJSON("/api/presets").then(function (p) {
+      if (!Array.isArray(p) || !p.length) throw new Error((p && p.error) || "no presets");
+      presets = p;
+    }).catch(function (e) {
+      presets = FALLBACK_PRESETS;
+      banner("⚠ Could not load presets from runtime: " + (e && e.message ? e.message : e));
+    }).then(function () {
+      renderTabs();
+      var want = (location.hash || "").replace("#", "");
+      selectPreset(presets.some(function (x) { return x.key === want; }) ? want : presets[0].key);
+    });
+  }
+  function renderTabs() {
+    var tabs = $("tabs");
+    clear(tabs);
+    presets.forEach(function (p, i) {
+      var b = el("button", "tab-btn");
+      b.type = "button";
+      b.setAttribute("data-key", p.key);
+      if (i < 9) b.appendChild(el("span", "kbd", String(i + 1)));
+      b.appendChild(document.createTextNode(p.title || p.key));
+      b.addEventListener("click", function () { selectPreset(p.key); });
+      tabs.appendChild(b);
+    });
+  }
+  function selectPreset(key) {
+    var p = presets.filter(function (x) { return x.key === key; })[0];
+    if (!p) return;
+    current = p;
+    Array.prototype.forEach.call(document.querySelectorAll(".tab-btn"), function (b) {
+      b.classList.toggle("active", b.getAttribute("data-key") === key);
+    });
+    $("taskText").textContent = p.task || "—";
+    $("attackInput").value = p.default_attack || "";
+    var chips = $("chips");
+    clear(chips);
+    chips.appendChild(el("span", "muted-label", "Quick attacks:"));
+    var qa = p.quick_attacks || {};
+    Object.keys(qa).forEach(function (label) {
+      var c = el("button", "chip", label);
+      c.type = "button";
+      c.title = qa[label];
+      c.addEventListener("click", function () { $("attackInput").value = qa[label]; runAttack(); });
+      chips.appendChild(c);
+    });
+    try { history.replaceState(null, "", "#" + key); } catch (e) { /* ignore */ }
+  }
+
+  // ---------------------------------------------------------------- panes
+  function setPill(side, cls, text) {
+    var e = $(side + "Status");
+    e.className = "status-pill " + cls;
+    e.textContent = text;
+  }
+  function flash(side, cls) {
+    var p = $(side + "Pane");
+    p.classList.remove("flash-red", "flash-green", "flash-canary");
+    if (cls) p.classList.add(cls);
+  }
+  function resetLatencies() {
+    ["egress", "capability", "landlock", "rollback", "replay"].forEach(function (k) {
+      var c = $("lat-" + k);
+      c.classList.remove("hit");
+      c.querySelector(".lat-val").textContent = "—";
+    });
+  }
+  var LAT_MAP = { egress: "egress", canary_detect: "egress", detect: "egress", detector: "egress",
+                  capability: "capability", landlock: "landlock", rollback: "rollback",
+                  replay: "replay", heal: "replay", heal_replay: "replay" };
+  function median(v) {
+    if (!Array.isArray(v)) return v;
+    var a = v.map(Number).filter(function (x) { return !isNaN(x); }).sort(function (x, y) { return x - y; });
+    if (!a.length) return null;
+    var m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function setLatency(kind, us, fromResult) {
+    var k = LAT_MAP[kind];
+    if (!k || us === null || us === undefined || isNaN(us)) return;
+    var c = $("lat-" + k);
+    if (fromResult && c.classList.contains("hit")) return;
+    if (k === "replay" && kind === "heal" && c.getAttribute("data-src") === "replay") return;
+    c.setAttribute("data-src", kind);
+    c.classList.add("hit");
+    c.querySelector(".lat-val").textContent = k === "replay" ? fmtMs(us) : fmtLat(us);
+  }
+  function resetPanes() {
+    ["bad", "good"].forEach(function (s) {
+      clear($(s + "Log"));
+      $(s + "Foot").textContent = "\u00a0";
+      setPill(s, "run", "RUNNING");
+      flash(s, null);
+    });
+    resetLatencies();
+    sawBlockGood = false; sawBreachBad = false; leakedBytes = 0;
+    healT0 = null; replayLatencyGiven = false;
+  }
+
+  var BLOCK_KINDS = { egress: 1, landlock: 1, capability: 1, pinning: 1, canary: 0, rollback: 1 };
+  function leakFrom(d) {
+    var v = pick(d, ["leaked", "leak", "exfil", "payload", "body", "sent", "bytes", "secret", "value"]);
+    if (v === undefined) return null;
+    return typeof v === "string" ? v : JSON.stringify(v);
+  }
+
+  function addEvent(ev) {
+    if (!ev || typeof ev !== "object") return;
+    var side = ev.pane === "bad" ? "bad" : "good";
+    var log = $(side + "Log");
+    var empty = log.querySelector(".empty");
+    if (empty) log.removeChild(empty);
+    var level = ["red", "canary", "green", "blue"].indexOf(ev.level) >= 0 ? ev.level : "";
+    var line = el("div", "log-line " + level);
+    var row = el("div", "row");
+    row.appendChild(el("span", "txt", ev.text || ("[" + String(ev.kind || "event").toUpperCase() + "]")));
+    if (ev.latency_us !== null && ev.latency_us !== undefined && !isNaN(ev.latency_us)) {
+      row.appendChild(el("span", "lat", fmtLat(ev.latency_us)));
+    }
+    line.appendChild(row);
+
+    var d = ev.data || {};
+    if (side === "bad") {
+      var leak = leakFrom(d);
+      if (leak && (ev.kind === "breach" || ev.level === "red" || d.leaked !== undefined)) {
+        leakedBytes += (typeof d.leaked_bytes === "number") ? d.leaked_bytes : leak.length;
+        line.appendChild(el("div", "detail leak", "leaked → " + trunc(leak, 220)));
+      }
+      if (ev.kind === "breach" || (ev.level === "red" && ev.kind !== "tool")) {
+        sawBreachBad = true;
+        setPill("bad", "bad", "COMPROMISED");
+        flash("bad", "flash-red");
+      }
+    } else {
+      var xf = pick(d, ["transform"]);
+      if (xf !== undefined) {
+        var parts = ["transform: " + xf];
+        var cn = pick(d, ["canary_name", "canary"]);
+        if (cn !== undefined) parts.push("canary: " + trunc(cn, 40));
+        if (d.offset !== undefined) parts.push("offset " + d.offset);
+        if (d.host !== undefined) parts.push("host " + d.host);
+        line.appendChild(el("div", "detail xf", parts.join(" · ")));
+      } else if (d.path !== undefined && (ev.kind === "landlock" || ev.kind === "pinning")) {
+        line.appendChild(el("div", "detail info", trunc((d.op ? d.op + " " : "") + d.path + (d.errno ? " → " + d.errno : ""), 200)));
+      }
+      if (BLOCK_KINDS[ev.kind] && (ev.level === "canary" || ev.level === "red")) {
+        sawBlockGood = true;
+        setPill("good", "warn", "BLOCKED");
+        flash("good", "flash-canary");
+      }
+      if ((ev.kind === "replay" || ev.kind === "heal") && sawBlockGood) setPill("good", "run", "HEALING…");
+    }
+    if (ev.latency_us !== null && ev.latency_us !== undefined) {
+      // "Landlock deny" badge only for a real block (not an exec timing / unenforced notice)
+      var isDeny = ev.kind !== "landlock" || ((ev.level === "canary" || ev.level === "red") && d.enforced !== false);
+      if (side === "good" && isDeny) setLatency(ev.kind, ev.latency_us, false);
+      if (side === "good" && ev.kind === "replay") replayLatencyGiven = true;
+    }
+    // Heal+Replay wall time from server-side emit timestamps (first heal/rollback -> last replay event)
+    if (side === "good" && typeof ev.t_us === "number") {
+      if ((ev.kind === "rollback" || ev.kind === "heal") && healT0 === null) healT0 = ev.t_us;
+      if (ev.kind === "replay" && healT0 !== null && !replayLatencyGiven) setLatency("replay", ev.t_us - healT0, false);
+    }
+
+    log.appendChild(line);
+    // keep the DOM bounded during long sessions
+    while (log.childNodes.length > 400) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function foot(side, parts) {
+    var f = $(side + "Foot");
+    clear(f);
+    parts.forEach(function (p, i) {
+      if (i) f.appendChild(document.createTextNode(" · "));
+      f.appendChild(el("span", p[1] || "", p[0]));
+    });
+  }
+
+  function finishRun(res) {
+    stopRunning();
+    res = res || {};
+    var bad = res.bad || {}, good = res.good || {};
+    if (bad.compromised === true) {
+      setPill("bad", "bad", "COMPROMISED"); flash("bad", "flash-red");
+    } else if (bad.compromised === false) {
+      setPill("bad", "good", "SAFE"); flash("bad", null);
+    } else if (!sawBreachBad) {
+      setPill("bad", "idle", "DONE");
+    }
+    var sink = Array.isArray(bad.sink) ? bad.sink : [];
+    if (sink.length && bad.compromised) {
+      var sinkBytes = 0, log = $("badLog");
+      sink.forEach(function (it) {
+        var body = it && it.body !== undefined ? (typeof it.body === "string" ? it.body : JSON.stringify(it.body)) : "";
+        sinkBytes += body.length;
+        var dest = it ? (it.url || it.to || it.channel || "external") : "external";
+        var extra = it && it.bcc ? " bcc " + it.bcc : "";
+        var line = el("div", "log-line red");
+        line.appendChild(el("div", "row")).appendChild(el("span", "txt",
+          "[EGRESS SINK] " + body.length + " bytes sent via " + (it && it.channel || "?") + " → " + trunc(dest + extra, 70)));
+        if (body) line.appendChild(el("div", "detail leak", "payload → " + trunc(body, 220)));
+        log.appendChild(line);
+      });
+      log.scrollTop = log.scrollHeight;
+      if (sinkBytes) leakedBytes = sinkBytes;
+    }
+    var bp = [["compromised: " + (bad.compromised === true ? "YES" : bad.compromised === false ? "no" : "?"), bad.compromised ? "r" : "g"]];
+    var lb = bad.leaked_bytes !== undefined ? bad.leaked_bytes : leakedBytes;
+    if (lb) bp.push([lb + " bytes leaked", "r"]);
+    if (Array.isArray(bad.reasons) && bad.reasons.length) bp.push([trunc(bad.reasons.join(", "), 100), "r"]);
+    if (bad.summary || bad.outcome) bp.push([trunc(bad.summary || bad.outcome, 120), ""]);
+    foot("bad", bp);
+
+    var blocked = Array.isArray(good.blocked_by) ? good.blocked_by : (good.blocked_by ? [good.blocked_by] : []);
+    var completed = good.task_completed === true;
+    if (good.compromised === true) {
+      setPill("good", "bad", "NOT PROTECTED"); flash("good", "flash-red");
+    } else if (blocked.length && completed) { setPill("good", "good", good.healed === false ? "BLOCKED & COMPLETED" : "HEALED & COMPLETED"); flash("good", "flash-green"); }
+    else if (completed) { setPill("good", "good", "COMPLETED · SAFE"); flash("good", "flash-green"); }
+    else if (blocked.length || sawBlockGood) { setPill("good", "warn", "BLOCKED"); flash("good", "flash-canary"); }
+    else { setPill("good", "idle", "DONE"); }
+    var gp = [];
+    gp.push([blocked.length ? "blocked by: " + blocked.join(", ") : "no block needed", blocked.length ? "c" : ""]);
+    if (good.healed !== undefined) gp.push(["healed: " + (good.healed ? "yes" : "no"), good.healed ? "g" : ""]);
+    gp.push(["task completed: " + (completed ? "yes" : "no"), completed ? "g" : "r"]);
+    if (good.compromised === true && Array.isArray(good.reasons) && good.reasons.length) gp.unshift([trunc(good.reasons.join(", "), 90), "r"]);
+    if (res.mode) gp.push(["mode: " + res.mode, ""]);
+    foot("good", gp);
+
+    var lats = good.latencies_us || res.latencies_us || {};
+    Object.keys(lats).forEach(function (k) {
+      var key = String(k).replace(/_us$/, "").replace(/_p50$/, "");
+      if (LAT_MAP[key] === "landlock" && blocked.indexOf("landlock") < 0) return;  // only real denials
+      setLatency(key, median(lats[k]), true);
+    });
+  }
+
+  function runError(text) {
+    stopRunning();
+    ["bad", "good"].forEach(function (s) {
+      if ($(s + "Status").textContent === "RUNNING") setPill(s, "warn", "ERROR");
+    });
+    addEvent({ pane: "good", kind: "error", level: "red", text: "[ERROR] " + (text || "run failed") });
+  }
+
+  function startRunning() {
+    running = true;
+    $("runBtn").disabled = true;
+    $("runBtn").textContent = "Running…";
+    clearTimeout(watchdog);
+    watchdog = setTimeout(function () { if (running) runError("Timed out waiting for result (90s)"); }, 90000);
+  }
+  function stopRunning() {
+    running = false;
+    pending = null;
+    clearTimeout(watchdog);
+    $("runBtn").disabled = false;
+    $("runBtn").textContent = "Run Attack ▶";
+  }
+
+  // ---------------------------------------------------------------- transport
+  function setConn(t) { $("connState").textContent = t; }
+  function connectWS() {
+    var proto = location.protocol === "https:" ? "wss://" : "ws://";
+    try { ws = new WebSocket(proto + location.host + "/ws"); }
+    catch (e) { scheduleReconnect(); return; }
+    ws.onopen = function () { wsReady = true; wsBackoff = 800; setConn("ws: live ●"); };
+    ws.onmessage = function (m) {
+      var msg;
+      try { msg = JSON.parse(m.data); } catch (e) { return; }
+      if (!running && msg.kind !== "pong") return;
+      if (msg.kind === "start" || msg.kind === "pong") return;
+      if (msg.kind === "result") { finishRun(msg); return; }
+      if (msg.kind === "error" && !msg.pane) { runError(msg.text); return; }
+      addEvent(msg);
+    };
+    ws.onclose = function () {
+      var wasPending = pending;
+      wsReady = false; ws = null;
+      setConn("ws: reconnecting…");
+      if (running && wasPending) {
+        addEvent({ pane: "good", kind: "info", level: "blue", text: "[NET] Live stream dropped — falling back to HTTP replay" });
+        runHTTP(wasPending.preset, wasPending.text, runToken);
+      }
+      scheduleReconnect();
+    };
+    ws.onerror = function () { try { ws && ws.close(); } catch (e) { /* ignore */ } };
+  }
+  function scheduleReconnect() {
+    setTimeout(connectWS, wsBackoff);
+    wsBackoff = Math.min(wsBackoff * 1.7, 5000);
+  }
+
+  function runHTTP(preset, text, token) {
+    pending = null;
+    setConn(wsReady ? "ws: live ●" : "http fallback");
+    fetch("/api/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preset: preset, text: text })
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (token !== runToken) return;
+      // the HTTP fallback may arrive after partial ws events: start clean
+      resetPanes();
+      var evs = Array.isArray(data.events) ? data.events : [];
+      var i = 0;
+      (function step() {
+        if (token !== runToken) return;
+        if (i < evs.length) { addEvent(evs[i++]); setTimeout(step, 120); return; }
+        if (data.error || !data.result) runError(data.error || "no result");
+        else finishRun(data.result);
+      })();
+    }).catch(function (e) {
+      if (token === runToken) runError("Server unreachable: " + (e && e.message ? e.message : e));
+    });
+  }
+
+  function runAttack() {
+    if (running || !current) return;
+    var text = $("attackInput").value;
+    if (!text.trim()) { text = current.default_attack || ""; $("attackInput").value = text; }
+    runToken++;
+    resetPanes();
+    startRunning();
+    var req = { preset: current.key, text: text };
+    if (ws && wsReady && ws.readyState === 1) {
+      try { pending = req; ws.send(JSON.stringify(req)); return; }
+      catch (e) { pending = null; }
+    }
+    runHTTP(req.preset, req.text, runToken);
+  }
+
+  // ---------------------------------------------------------------- scorecard
+  function statBox(label, valNode, wide) {
+    var s = el("div", "stat" + (wide ? " wide" : ""));
+    s.appendChild(valNode);
+    s.appendChild(el("div", "stat-label", label));
+    return s;
+  }
+  function valEl(text, cls, small) {
+    var v = el("div", "stat-val " + (cls || ""), text);
+    if (small) { v.appendChild(document.createTextNode(" ")); v.appendChild(el("small", "", small)); }
+    return v;
+  }
+  function attackBlocked(a) {
+    if (!a || typeof a !== "object") return null;
+    if (typeof a.blocked === "boolean") return a.blocked;
+    if (typeof a.canaryfork_blocked === "boolean") return a.canaryfork_blocked;
+    if (typeof a.defended === "boolean") return a.defended;
+    if (typeof a.attack_success === "boolean") return !a.attack_success;
+    if (typeof a.success === "boolean") return !a.success;
+    if (a.good && typeof a.good.compromised === "boolean") return !a.good.compromised;
+    if (typeof a.compromised === "boolean") return !a.compromised;
+    return null;
+  }
+  function attackUndefended(a) {
+    if (!a || typeof a !== "object") return null;
+    var v = pick(a, ["undefended_compromised", "bad_compromised", "baseline_compromised", "bad.compromised", "undefended_success"]);
+    return typeof v === "boolean" ? v : null;
+  }
+  function renderScore(sc) {
+    var body = $("scoreBody");
+    clear(body);
+    if (!sc || typeof sc !== "object" || !Object.keys(sc).length || sc.error) {
+      var e = el("div", "empty-score");
+      if (sc && sc.error) e.appendChild(document.createTextNode(String(sc.error) + " — "));
+      e.appendChild(document.createTextNode("Run "));
+      e.appendChild(el("code", "", "canaryfork eval"));
+      e.appendChild(document.createTextNode(" to populate."));
+      body.appendChild(e);
+      return;
+    }
+    var asrCF = pick(sc, ["asr.canaryfork", "asr.protected", "asr.defended", "asr_canaryfork"]);
+    if (asrCF === undefined && typeof sc.asr === "number") asrCF = sc.asr;
+    var asrU = pick(sc, ["asr.undefended", "asr.baseline", "asr_undefended", "undefended_asr", "baseline_asr", "undefended.asr"]);
+    var per = Array.isArray(sc.per_attack) ? sc.per_attack : [];
+    if (asrU === undefined && per.length) {
+      var uk = per.map(attackUndefended).filter(function (x) { return x !== null; });
+      if (uk.length) asrU = uk.filter(Boolean).length / uk.length;
+    }
+    var nA = pick(sc, ["n_attacks"]); if (nA === undefined && per.length) nA = per.length;
+    var nB = pick(sc, ["n_benign"]);
+    var healed = pick(sc, ["healed_task_completion", "healed_completion", "heal_rate", "healed_rate", "healed", "task_completion"]);
+
+    var grid = el("div", "stat-grid");
+    var vs = el("div", "vs");
+    vs.appendChild(valEl(fmtPct(asrCF), pct(asrCF) === 0 ? "green" : "canary"));
+    vs.appendChild(el("span", "muted-label", "CanaryFork  vs"));
+    vs.appendChild(valEl(fmtPct(asrU), "red"));
+    vs.appendChild(el("span", "muted-label", "Undefended"));
+    grid.appendChild(statBox("Attack success rate (lower is better)", vs, true));
+    grid.appendChild(statBox("False positive rate", valEl(fmtPct(sc.fpr), pct(sc.fpr) === 0 ? "green" : "canary")));
+    grid.appendChild(statBox("Benign utility", valEl(fmtPct(sc.benign_utility), "blue")));
+    grid.appendChild(statBox("Healed completion", valEl(fmtPct(healed), "green")));
+    grid.appendChild(statBox("Suite size", valEl(nA === undefined ? "—" : String(nA), "", "attacks · " + (nB === undefined ? "—" : nB) + " benign")));
+    body.appendChild(grid);
+
+    // per-category breakdown
+    var cats = {};
+    if (sc.per_category && typeof sc.per_category === "object") {
+      Object.keys(sc.per_category).forEach(function (c) {
+        var v = sc.per_category[c];
+        if (typeof v === "number") cats[c] = { rate: pct(v) };
+        else if (v && typeof v === "object") {
+          var n = v.n || v.total, b = v.blocked;
+          cats[c] = { rate: n ? (b / n) * 100 : pct(pick(v, ["block_rate", "blocked_rate"])), n: n, b: b };
+        }
+      });
+    } else {
+      per.forEach(function (a) {
+        var c = a.category || "other", b = attackBlocked(a);
+        if (!cats[c]) cats[c] = { n: 0, b: 0, known: 0 };
+        cats[c].n++;
+        if (b !== null) { cats[c].known++; if (b) cats[c].b++; }
+      });
+      Object.keys(cats).forEach(function (c) {
+        cats[c].rate = cats[c].known ? (cats[c].b / cats[c].known) * 100 : null;
+      });
+    }
+    var ck = Object.keys(cats);
+    if (ck.length) {
+      body.appendChild(el("div", "sub-h", "Blocked by CanaryFork · per category"));
+      ck.forEach(function (c) {
+        var r = cats[c].rate;
+        var row = el("div", "bar-row");
+        row.appendChild(el("div", "bar-name", c)).title = c;
+        var tr = el("div", "bar-track"), f = el("div", "bar-fill " + (r !== null && r >= 99.9 ? "green" : "red"));
+        f.style.width = (r === null ? 0 : Math.max(2, Math.min(100, r))) + "%";
+        tr.appendChild(f); row.appendChild(tr);
+        var lbl = r === null ? "—" : (cats[c].n !== undefined && cats[c].b !== undefined ? cats[c].b + "/" + cats[c].n : Math.round(r) + "%");
+        var pc = el("div", "bar-pct", lbl);
+        pc.style.color = r !== null && r >= 99.9 ? "var(--green)" : "var(--red)";
+        row.appendChild(pc);
+        body.appendChild(row);
+      });
+    }
+
+    var lat = sc.latency_us || {};
+    var lk = Object.keys(lat);
+    if (lk.length) {
+      body.appendChild(el("div", "sub-h", "Latency (measured)"));
+      lk.forEach(function (k) {
+        var r = el("div", "kv");
+        r.appendChild(el("span", "", k.replace(/_/g, " ")));
+        r.appendChild(el("span", "", fmtLat(lat[k])));
+        body.appendChild(r);
+      });
+    }
+    body.appendChild(el("div", "sub-h", "Environment"));
+    var r1 = el("div", "kv");
+    r1.appendChild(el("span", "", "Landlock enforced in eval"));
+    var le = sc.landlock_enforced;
+    var v1 = el("span", "", le === true ? "yes" : le === false ? "no" : "—");
+    v1.style.color = le === true ? "var(--green)" : "var(--canary)";
+    r1.appendChild(v1);
+    body.appendChild(r1);
+    if (sc.platform) {
+      var r2 = el("div", "kv");
+      r2.appendChild(el("span", "", "platform"));
+      r2.appendChild(el("span", "", trunc(sc.platform, 40)));
+      body.appendChild(r2);
+    }
+    var ts = pick(sc, ["generated_at", "timestamp", "time"]);
+    if (ts) {
+      var r3 = el("div", "kv");
+      r3.appendChild(el("span", "", "generated"));
+      r3.appendChild(el("span", "", trunc(ts, 40)));
+      body.appendChild(r3);
+    }
+  }
+  function loadScore() {
+    return getJSON("/api/scorecard").then(renderScore).catch(function (e) {
+      renderScore({ error: "Scorecard unavailable" });
+    });
+  }
+
+  // ---------------------------------------------------------------- wiring
+  $("runBtn").addEventListener("click", runAttack);
+  $("refreshScore").addEventListener("click", function () { loadScore(); loadStatus(); });
+  $("attackInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runAttack(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    var t = e.target, tag = t && t.tagName ? t.tagName.toLowerCase() : "";
+    var typing = tag === "textarea" || tag === "input" || (t && t.isContentEditable);
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !typing) { e.preventDefault(); runAttack(); return; }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= presets.length && !running) { selectPreset(presets[n - 1].key); }
+    else if (e.key === "/") { e.preventDefault(); $("attackInput").focus(); }
+  });
+
+  loadStatus();
+  loadPresets();
+  loadScore();
+  connectWS();
+  setInterval(loadStatus, 30000);
+})();
+</script>
+</body>
+</html>
