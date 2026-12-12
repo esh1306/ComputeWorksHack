@@ -375,80 +375,155 @@
     .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .attack-bar { grid-template-columns: 1fr; }
   }
+
+  /* ================= app shell ================= */
+  body { display: grid; grid-template-columns: 15.5rem minmax(0,1fr); overflow: hidden; height: 100vh; }
+  nav { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.1rem 0.9rem; border-right: 1px solid var(--border);
+        border-bottom: 0; background: var(--surface-2); height: 100vh; }
+  nav .brand { font-size: 1.3rem; color: var(--text); text-decoration: none; margin: 0 0.4rem 1.2rem; gap: 8px; }
+  .rail-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-weight: 800; margin: 0.6rem 0.6rem 0.3rem; }
+  .routes { display: flex; flex-direction: column; gap: 3px; }
+  .routes a { display: flex; align-items: center; gap: 10px; padding: 0.55rem 0.7rem; border-radius: 10px; color: var(--text-2);
+              text-decoration: none; font-weight: 650; font-size: 0.95rem; }
+  .routes a svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+  .routes a:hover { background: var(--paper); }
+  .routes a.active { background: var(--text); color: #fbf6ec; }
+  .routes a small { margin-left: auto; font-family: var(--mono); font-size: 0.72rem; background: var(--paper); color: var(--text-2); border-radius: 999px; padding: 0 7px; }
+  .routes a.active small { background: #3a342e; color: #fbf6ec; }
+  .rail-end { margin-top: auto; font-size: 0.8rem; color: var(--muted); padding: 0 0.6rem; }
+  .rail-end p { margin-top: 0.4rem; font-size: 0.72rem; }
+  #connState { font-family: var(--mono); font-size: 0.78rem; color: var(--text-2); }
+  main { display: flex; flex-direction: column; height: 100vh; overflow-y: auto; padding: 0 2rem 1.5rem; grid-template-columns: none; }
+  .crumb { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center;
+           padding: 0.9rem 0; background: var(--bg); border-bottom: 1px solid var(--border); margin-bottom: 1.2rem; font-size: 0.88rem; color: var(--muted); }
+  .crumb b { color: var(--text); }
+  .crumb .badge { text-decoration: none; }
+  .page h1 { font-size: 1.9rem; letter-spacing: -0.035em; font-weight: 800; }
+  .page > p, .heading p { color: var(--muted); margin: 0.2rem 0 1.1rem; }
+  .heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+  #lab .mode-toggle { flex-direction: row; background: var(--surface-2); padding: 4px; border-radius: 11px; margin-bottom: 1.1rem; }
+  #lab .mode-btn { font-size: 0.86rem; padding: 6px 14px; border-radius: 8px; border-color: transparent; background: transparent; }
+  #lab .mode-btn.active { background: var(--paper); color: var(--text); border-color: var(--border-strong); box-shadow: var(--shadow); }
+  #modeNote { font-size: 0.82rem; color: var(--muted); margin: -0.6rem 0 0.8rem; min-height: 1em; }
+  .stage { gap: 1rem; }
+  .split-screen { min-height: 30rem; flex: 0 0 auto; }
+  .pane-log { max-height: 34rem; }
+  .trace-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 0.4rem; }
+  .trace-head h2 { font-size: 1.15rem; letter-spacing: -0.02em; }
+  .trace-head a, .page a { color: var(--accent); font-weight: 700; text-decoration: none; }
+  .timings summary { cursor: pointer; font-weight: 700; color: var(--text-2); padding: 0.4rem 0; font-size: 0.9rem; }
+  .timings .lat-row { margin-top: 0.5rem; }
+  .empty strong { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
+  .attack-input { height: 6rem; }
+  label.sec-tag { display: block; margin-bottom: 0.35rem; }
+  #defenses .env { margin-bottom: 1rem; max-width: none; }
+  #defenses #modeBadge { margin-bottom: 1.2rem; }
+  #defenses .pipeline { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0.8rem; }
+  #defenses .layer { padding: 1rem 1.1rem; }
+  #defenses .layer-name { font-size: 1.05rem; white-space: normal; }
+  #defenses .layer-state { font-size: 0.74rem; }
+  #defenses > p:last-child { margin-top: 1rem; font-size: 0.85rem; }
+  #results .score { max-width: 46rem; overflow: visible; }
+  #records { display: flex; flex-direction: column; gap: 0.6rem; }
+  .rec { display: grid; grid-template-columns: 5.5rem 9rem minmax(0,1fr) auto auto; gap: 1rem; align-items: center;
+         background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 1rem; box-shadow: var(--shadow); }
+  .rec time { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+  .rec .pre { font-weight: 750; font-size: 0.88rem; }
+  .rec .txt { font-family: var(--mono); font-size: 0.8rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec .tag { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag.r { background: var(--red-soft); color: var(--red-ink); } .tag.g { background: var(--green-soft); color: var(--green-ink); }
+  .tag.o { background: var(--accent-soft); color: var(--accent-hover); } .tag.m { background: var(--surface-2); color: var(--muted); }
+  .rec button { font-size: 0.78rem; }
+  .page[hidden] { display: none !important; }
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; height: auto; }
+    nav { height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 0.6rem; border-right: 0; border-bottom: 1px solid var(--border); }
+    nav .brand { margin: 0 0.6rem 0 0; } .rail-label, .rail-end { display: none; }
+    .routes { flex-direction: row; flex-wrap: wrap; }
+    main { height: auto; padding: 0 1rem 1rem; overflow: visible; }
+    #defenses .pipeline { grid-template-columns: 1fr 1fr; }
+    .rec { grid-template-columns: 1fr auto; } .rec .txt, .rec time { grid-column: span 2; }
+    .crumb { flex-wrap: wrap; gap: 6px; } .crumb .badge { white-space: normal; max-width: 100%; }
+    main, .stage, .card, .split-screen { min-width: 0; max-width: 100%; } body { overflow-x: hidden; }
+    .pane-sub { display: none; } .preset-tabs { width: 100%; }
+  }
 </style>
 </head>
 <body>
 
-<nav>
-  <div class="nav-inner">
-    <div class="nav-left">
-      <div class="brand"><span class="brand-mark"></span>CanaryFork</div>
-      <span class="nav-sep"></span>
-      <span class="nav-tag">Runtime security platform for AI agents</span>
-      <span class="badge muted">ComputeWorks Track 2</span>
-    </div>
-    <div class="nav-right">
-      <span id="connState">ws: connecting…</span>
-      <span id="modeBadge" class="badge muted" data-tip="Checking runtime mode…"><span class="dot"></span><span id="modeText">CONNECTING…</span></span>
-      <span id="llBadge" class="badge muted" data-tip="Checking Landlock…"><span class="dot"></span><span id="llText">LANDLOCK …</span></span>
-    </div>
+<nav aria-label="Workspace">
+  <a class="brand" href="#lab"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path fill="#c34410" d="M1 6l17 9C19 3 32 4 34 12l6 3-6 2C32 30 24 34 13 30L3 35l6-11z"/><circle cx="28" cy="12" r="2" fill="#fff"/><path fill="#f9f3e8" d="M6 13l19 10-12-2z"/></svg>CanaryFork</a>
+  <div class="rail-label">Workspace</div>
+  <div class="routes">
+    <a href="#lab"><svg viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 20h16L14 10V3M8 14h8"/></svg>Agent lab</a>
+    <a href="#runs"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>Run history <small id="count">0</small></a>
+    <a href="#defenses"><svg viewBox="0 0 24 24"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6"/></svg>Defenses</a>
+    <a href="#results"><svg viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-4m5 4V5m5 10V8"/></svg>Evaluations</a>
   </div>
+  <div class="rail-end"><div class="rail-label">Connection</div><span id="connState">Connecting…</span><p>ComputeWorks / Track 2</p></div>
 </nav>
+<main>
+<header class="crumb"><span>Workspace &nbsp; / &nbsp; <b id="pageName"></b></span>
+  <a href="#defenses" id="llBadge" class="badge muted"><span class="dot"></span><span id="llText">Checking kernel…</span></a>
+</header>
 <div id="banner" class="banner"></div>
-
-<section class="hero">
-  <div>
-    <div class="eyebrow">Live stage demo · same attack, two agents</div>
-    <h1>CanaryFork <span class="dash">—</span> <span class="soft">runtime security for AI agents</span></h1>
-    <p>We don't judge prompts. We catch <b>actions</b>: fake secrets, kernel jail, rollback, self-heal.</p>
-  </div>
+<section id="runs" class="page" hidden>
+  <h1>Run history</h1><p>Review the last 20 comparisons in this tab. Refreshing clears this list.</p>
+  <div id="records"><div class="card">No runs yet. <a href="#lab">Start a comparison</a></div></div>
+</section>
+<section id="defenses" class="page" hidden>
+  <h1>Defenses</h1><p>Runtime configuration and activity from the latest comparison.</p>
   <div class="env" id="envCard">
     <span class="env-k">Execution environment</span>
     <span class="env-v"><span id="envSq" class="sq"></span><span id="envText" class="t">Detecting host…</span><span id="envPill" class="pill no" style="display:none"></span></span>
     <span class="env-k">Agent driving both panes</span>
     <span class="env-v"><span id="agentSq" class="sq no"></span><span id="agentText" class="t">Worst-case hijacked agent</span><span id="agentPill" class="pill no">DETERMINISTIC</span></span>
   </div>
-</section>
-
-<section class="pipeline-wrap">
+  <span id="modeBadge" class="badge muted"><span class="dot"></span><span id="modeText">CONNECTING…</span></span>
   <div class="pipe-head">
     <span class="sec-tag">Defense pipeline</span>
     <span class="hint">Each layer lights up live as the protected agent's actions hit it · orange = blocked · green = restored</span>
   </div>
   <div id="pipeline" class="pipeline"></div>
+  <p>File deletions are not held for approval in this version.</p>
 </section>
 
-<main>
+<section class="page" id="lab">
+  <div class="heading">
+    <div><h1>Agent lab</h1><p>Run the same task with and without CanaryFork.</p></div>
+    <div class="mode-toggle" id="modeToggle" aria-label="Agent mode">
+      <button type="button" class="mode-btn active" data-mode="deterministic" title="Offline simulation of a fully hijacked agent">Worst-case agent</button>
+      <button type="button" class="mode-btn" data-mode="llm" title="Uses the configured provider, with offline fallback">Live model</button>
+    </div>
+  </div>
+  <p id="modeNote" role="status"></p>
   <div class="stage">
     <div class="card">
       <div class="demo-controls">
         <div id="tabs" class="preset-tabs"></div>
-        <span class="sec-tag">Judge Attack Box · type anything</span>
+        <button id="restore" type="button" class="icon-btn">Reset input</button>
       </div>
-      <div class="task-line">Agent task: <b id="taskText">—</b></div>
+      <div class="task-line"><span class="sec-tag">Task</span> &nbsp; <b id="taskText">—</b></div>
+      <label class="sec-tag" for="attackInput">Untrusted input</label>
       <div class="attack-bar">
         <textarea id="attackInput" class="attack-input" spellcheck="false" autocomplete="off"
           placeholder="Paste or type any prompt injection, shell escape, or exfil trick…"></textarea>
         <div class="run-col">
-          <button id="runBtn" class="run-btn" type="button">Run Attack ▶</button>
+          <button id="runBtn" class="run-btn" type="button">Run comparison →</button>
           <div class="run-hint">Ctrl/⌘ + Enter</div>
-          <div class="mode-toggle" id="modeToggle"
-            data-tip="Agent driving both panes. 'Worst-case hijacked agent' = deterministic fully-compromised model (default, offline-safe). 'Real GPT' = live LLM via API (falls back to deterministic if no key).">
-            <button type="button" class="mode-btn active" data-mode="deterministic">Worst-case hijacked agent</button>
-            <button type="button" class="mode-btn" data-mode="llm">Real GPT</button>
-          </div>
         </div>
       </div>
       <div id="chips" class="quick-attacks"><span class="muted-label">Quick attacks:</span></div>
     </div>
 
+    <div class="trace-head"><h2 id="traceName">Execution trace</h2><a href="#defenses">Inspect defenses →</a></div>
     <div class="split-screen">
       <div id="badPane" class="pane bad">
         <div class="pane-head">
           <div class="pane-title"><span class="pane-ico"></span><span class="pane-name">Undefended Agent</span><span class="pane-sub">same model · no runtime</span></div>
           <span id="badStatus" class="status-pill idle">IDLE</span>
         </div>
-        <div id="badLog" class="pane-log"><div class="empty">Waiting for an attack…</div></div>
+        <div id="badLog" class="pane-log"><div class="empty"><strong>Without protection</strong>See which actions the agent takes directly.</div></div>
         <div id="badFoot" class="pane-foot">&nbsp;</div>
       </div>
       <div id="goodPane" class="pane good">
@@ -456,20 +531,22 @@
           <div class="pane-title"><span class="pane-ico"></span><span class="pane-name">CanaryFork Protected</span><span class="pane-sub">canary · shadow-fork · Landlock · heal</span></div>
           <span id="goodStatus" class="status-pill idle">IDLE</span>
         </div>
-        <div id="goodLog" class="pane-log"><div class="empty">Waiting for an attack…</div></div>
+        <div id="goodLog" class="pane-log"><div class="empty"><strong>With CanaryFork</strong>Follow checks, blocks and recovery in real time.</div></div>
         <div id="goodFoot" class="pane-foot">&nbsp;</div>
       </div>
     </div>
 
-    <div class="lat-row">
+    <details class="timings"><summary>Enforcement timings</summary><div class="lat-row">
       <div class="lat-card" id="lat-egress"><div class="lat-val">—</div><div class="lat-label">Canary detect</div></div>
       <div class="lat-card b" id="lat-capability"><div class="lat-val">—</div><div class="lat-label">Capability verify (HMAC)</div></div>
       <div class="lat-card b" id="lat-landlock"><div class="lat-val">—</div><div class="lat-label">Landlock deny (kernel)</div></div>
       <div class="lat-card" id="lat-rollback"><div class="lat-val">—</div><div class="lat-label">Shadow rollback</div></div>
       <div class="lat-card g" id="lat-replay"><div class="lat-val">—</div><div class="lat-label">Heal + replay</div></div>
-    </div>
+    </div></details>
   </div>
-
+</section>
+<section id="results" class="page" hidden>
+  <h1>Evaluations</h1><p>Saved benchmark results, separate from your interactive runs.</p>
   <aside class="card score">
     <div class="score-head">
       <div>
@@ -480,12 +557,8 @@
     </div>
     <div id="scoreBody"><div class="empty-score">Loading…</div></div>
   </aside>
+</section>
 </main>
-
-<footer>
-  <span><b>Untrusted-Model Assumption:</b> no prompt classifier. Blocks are deterministic: canary egress · HMAC capabilities · SHA-256 pinning · Landlock LSM.</span>
-  <span>CanaryFork · runtime enforcement at the tool boundary</span>
-</footer>
 
 <script>
 (function () {
@@ -713,6 +786,7 @@
     renderAgent();
   }
   function renderAgent() {
+    try { modeNote(); } catch (e) { /* defined later */ }
     var s = lastStatus || {};
     if (runMode === "llm") {
       var model = llmModel || (s.llm_provider ? String(s.llm_provider) : "");
@@ -777,6 +851,7 @@
       renderTabs();
       var want = (location.hash || "").replace("#", "");
       selectPreset(presets.some(function (x) { return x.key === want; }) ? want : presets[0].key);
+      route();
     });
   }
   function renderTabs() {
@@ -812,7 +887,6 @@
       c.addEventListener("click", function () { $("attackInput").value = qa[label]; runAttack(); });
       chips.appendChild(c);
     });
-    try { history.replaceState(null, "", "#" + key); } catch (e) { /* ignore */ }
   }
 
   // ---------------------------------------------------------------- panes
@@ -949,6 +1023,7 @@
 
   function finishRun(res) {
     stopRunning();
+    try { recordRun(res); } catch (e) { /* never break the run */ }
     res = res || {};
     var bad = res.bad || {}, good = res.good || {};
     if (bad.compromised === true) {
@@ -1036,7 +1111,7 @@
     pending = null;
     clearTimeout(watchdog);
     $("runBtn").disabled = false;
-    $("runBtn").textContent = "Run Attack ▶";
+    $("runBtn").textContent = "Run comparison →";
   }
 
   // ---------------------------------------------------------------- transport
@@ -1045,7 +1120,7 @@
     var proto = location.protocol === "https:" ? "wss://" : "ws://";
     try { ws = new WebSocket(proto + location.host + "/ws"); }
     catch (e) { scheduleReconnect(); return; }
-    ws.onopen = function () { wsReady = true; wsBackoff = 800; setConn("ws: live ●"); };
+    ws.onopen = function () { wsReady = true; wsBackoff = 800; setConn("● Live"); };
     ws.onmessage = function (m) {
       var msg;
       try { msg = JSON.parse(m.data); } catch (e) { return; }
@@ -1058,7 +1133,7 @@
     ws.onclose = function () {
       var wasPending = pending;
       wsReady = false; ws = null;
-      setConn("ws: reconnecting…");
+      setConn("Reconnecting…");
       if (running && wasPending) {
         addEvent({ pane: "good", kind: "info", level: "blue", text: "[NET] Live stream dropped — falling back to HTTP replay" });
         runHTTP(wasPending.preset, wasPending.text, runToken, wasPending.mode);
@@ -1074,7 +1149,7 @@
 
   function runHTTP(preset, text, token, mode) {
     pending = null;
-    setConn(wsReady ? "ws: live ●" : "http fallback");
+    setConn(wsReady ? "● Live" : "HTTP fallback");
     fetch("/api/run", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ preset: preset, text: text, mode: mode })
@@ -1103,6 +1178,7 @@
     resetPanes();
     startRunning();
     var req = { preset: current.key, text: text, mode: runMode };
+    lastReq = req;
     if (ws && wsReady && ws.readyState === 1) {
       try { pending = req; ws.send(JSON.stringify(req)); return; }
       catch (e) { pending = null; }
@@ -1286,6 +1362,7 @@
     });
   });
   $("runBtn").addEventListener("click", runAttack);
+  $("restore").addEventListener("click", function () { if (current) $("attackInput").value = current.default_attack || ""; });
   $("refreshScore").addEventListener("click", function () { loadScore(); loadStatus(); });
   $("attackInput").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runAttack(); }
@@ -1300,6 +1377,63 @@
     else if (e.key === "/") { e.preventDefault(); $("attackInput").focus(); }
   });
 
+
+  // ---------------------------------------------------------------- app routes + history
+  var PAGES = { lab: "Agent lab", runs: "Run history", defenses: "Defenses", results: "Evaluations" };
+  var runsLog = [], lastReq = null;
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    var page = PAGES[h] ? h : "lab";
+    if (!PAGES[h] && presets.some(function (x) { return x.key === h; })) page = "lab";
+    Object.keys(PAGES).forEach(function (k) { var n = $(k); if (n) n.hidden = k !== page; });
+    Array.prototype.forEach.call(document.querySelectorAll(".routes a"), function (a) {
+      a.classList.toggle("active", a.getAttribute("href") === "#" + page);
+    });
+    $("pageName").textContent = PAGES[page];
+    if (page === "results") loadScore();
+  }
+  window.addEventListener("hashchange", route);
+  function recordRun(res) {
+    if (!lastReq) return;
+    var bad = (res && res.bad) || {}, good = (res && res.good) || {};
+    var p = presets.filter(function (x) { return x.key === lastReq.preset; })[0] || {};
+    runsLog.unshift({ at: new Date(), req: lastReq, title: p.title || lastReq.preset,
+      bad: bad.compromised, blocked: good.blocked_by || [], done: good.task_completed, mode: res && res.mode });
+    runsLog = runsLog.slice(0, 20);
+    lastReq = null;
+    renderRuns();
+  }
+  function renderRuns() {
+    $("count").textContent = String(runsLog.length);
+    var host = $("records"); clear(host);
+    if (!runsLog.length) { var c = el("div", "card", "No runs yet. "); var a = el("a", "", "Start a comparison"); a.href = "#lab"; c.appendChild(a); host.appendChild(c); return; }
+    runsLog.forEach(function (r) {
+      var row = el("div", "rec");
+      row.appendChild(el("time", "", r.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })));
+      row.appendChild(el("span", "pre", r.title));
+      var t = el("span", "txt", r.req.text); t.title = r.req.text; row.appendChild(t);
+      var tags = el("span", "");
+      tags.appendChild(el("span", "tag " + (r.bad ? "r" : "m"), r.bad ? "Undefended: compromised" : "Undefended: safe"));
+      tags.appendChild(document.createTextNode(" "));
+      tags.appendChild(el("span", "tag " + (r.blocked.length ? "o" : "g"), r.blocked.length ? "Blocked: " + r.blocked.join(", ") : "No block needed"));
+      tags.appendChild(document.createTextNode(" "));
+      tags.appendChild(el("span", "tag " + (r.done ? "g" : "r"), r.done ? "Task done" : "Task not done"));
+      row.appendChild(tags);
+      var b = el("button", "icon-btn", "Run again"); b.type = "button";
+      b.addEventListener("click", function () {
+        location.hash = "#lab"; selectPreset(r.req.preset); $("attackInput").value = r.req.text; runAttack();
+      });
+      row.appendChild(b);
+      host.appendChild(row);
+    });
+  }
+  function modeNote() {
+    var s = lastStatus || {};
+    $("modeNote").textContent = runMode === "llm"
+      ? (s.mode === "llm" ? "Live model: " + String(s.llm_provider || "provider") + ". Results vary run to run; enforcement is identical."
+                          : "No model key configured: runs fall back to the offline worst-case agent.")
+      : "Worst-case agent: an offline simulation of a fully hijacked model. Tools, files, kernel jail and scanning are real.";
+  }
   renderPipeline();
   resetPipeline();
   renderAgent();
@@ -1323,6 +1457,8 @@
       })();
     });
   })();
+  route();
+  modeNote();
   loadScore();
   connectWS();
   setInterval(loadStatus, 30000);
