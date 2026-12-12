@@ -25,7 +25,7 @@ def provider_from_env() -> tuple[str, str, str] | None:
         return None
     m = os.environ.get("CANARYFORK_LLM_MODEL")
     if os.environ.get("OPENAI_API_KEY"):
-        return "openai", os.environ["OPENAI_API_KEY"], m or "gpt-4o-mini"
+        return "openai", os.environ["OPENAI_API_KEY"], m or "gpt-4.1-mini"
     if os.environ.get("ANTHROPIC_API_KEY"):
         return "anthropic", os.environ["ANTHROPIC_API_KEY"], m or "claude-3-5-haiku-latest"
     if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):

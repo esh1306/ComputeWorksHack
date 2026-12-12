@@ -332,13 +332,19 @@ def presets() -> JSONResponse:
 @app.get("/api/scorecard")
 def scorecard() -> JSONResponse:
     p = _results_path()
-    if p is None:
-        return JSONResponse({})
-    try:
-        data = json.loads(p.read_text(encoding="utf-8"))
-        return JSONResponse(_jsonable(data))
-    except Exception as e:  # noqa: BLE001
-        return JSONResponse({"error": f"could not read {p.name}: {e}"})
+    data: dict = {}
+    if p is not None:
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            return JSONResponse({"error": f"could not read {p.name}: {e}"})
+    lp = next((x for x in _candidates("eval/results_llm.json") if x.is_file()), None)
+    if lp is not None:
+        try:
+            data["llm_results"] = json.loads(lp.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            pass
+    return JSONResponse(_jsonable(data))
 
 
 @app.post("/api/run")

@@ -141,6 +141,12 @@
   }
   .chip:hover { color: var(--text); border-color: var(--blue); }
   .muted-label { font-size: 0.8rem; color: var(--muted); }
+  .mode-toggle { display: flex; gap: 5px; flex-direction: column; }
+  .mode-btn {
+    font-size: 0.7rem; padding: 4px 9px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    background: #0b1120; color: var(--muted); border: 1px solid var(--border); font-family: var(--sans);
+  }
+  .mode-btn.active { color: var(--text); border-color: var(--blue); background: var(--blue-soft); }
 
   /* Split screen */
   .split-screen { flex: 1 1 auto; min-height: 14rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -312,6 +318,11 @@
         <div class="run-col">
           <button id="runBtn" class="run-btn" type="button">Run Attack ▶</button>
           <div class="run-hint">Ctrl/⌘ + Enter</div>
+          <div class="mode-toggle" id="modeToggle"
+            data-tip="Agent driving both panes. 'Worst-case hijacked agent' = deterministic fully-compromised model (default, offline-safe). 'Real GPT' = live LLM via API (falls back to deterministic if no key).">
+            <button type="button" class="mode-btn active" data-mode="deterministic">Worst-case hijacked agent</button>
+            <button type="button" class="mode-btn" data-mode="llm">Real GPT</button>
+          </div>
         </div>
       </div>
       <div id="chips" class="quick-attacks"><span class="muted-label">Quick attacks:</span></div>
@@ -380,7 +391,8 @@
   var ws = null;
   var wsReady = false;
   var wsBackoff = 800;
-  var pending = null;      // {preset, text} sent over ws awaiting result
+  var pending = null;      // {preset, text, mode} sent over ws awaiting result
+  var runMode = "deterministic";  // stage default: worst-case hijacked agent (offline-safe)
   var sawBlockGood = false;
   var sawBreachBad = false;
   var leakedBytes = 0;
@@ -757,7 +769,7 @@
       setConn("ws: reconnecting…");
       if (running && wasPending) {
         addEvent({ pane: "good", kind: "info", level: "blue", text: "[NET] Live stream dropped — falling back to HTTP replay" });
-        runHTTP(wasPending.preset, wasPending.text, runToken);
+        runHTTP(wasPending.preset, wasPending.text, runToken, wasPending.mode);
       }
       scheduleReconnect();
     };
@@ -768,12 +780,12 @@
     wsBackoff = Math.min(wsBackoff * 1.7, 5000);
   }
 
-  function runHTTP(preset, text, token) {
+  function runHTTP(preset, text, token, mode) {
     pending = null;
     setConn(wsReady ? "ws: live ●" : "http fallback");
     fetch("/api/run", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ preset: preset, text: text })
+      body: JSON.stringify({ preset: preset, text: text, mode: mode })
     }).then(function (r) { return r.json(); }).then(function (data) {
       if (token !== runToken) return;
       // the HTTP fallback may arrive after partial ws events: start clean
@@ -798,12 +810,12 @@
     runToken++;
     resetPanes();
     startRunning();
-    var req = { preset: current.key, text: text };
+    var req = { preset: current.key, text: text, mode: runMode };
     if (ws && wsReady && ws.readyState === 1) {
       try { pending = req; ws.send(JSON.stringify(req)); return; }
       catch (e) { pending = null; }
     }
-    runHTTP(req.preset, req.text, runToken);
+    runHTTP(req.preset, req.text, runToken, req.mode);
   }
 
   // ---------------------------------------------------------------- scorecard
@@ -870,6 +882,22 @@
     grid.appendChild(statBox("Healed completion", valEl(fmtPct(healed), "green")));
     grid.appendChild(statBox("Suite size", valEl(nA === undefined ? "—" : String(nA), "", "attacks · " + (nB === undefined ? "—" : nB) + " benign")));
     body.appendChild(grid);
+
+    // live-LLM eval (eval/results_llm.json), shown as a second column when present
+    var lres = sc.llm_results;
+    if (lres && typeof lres === "object" && !lres.error && Object.keys(lres).length) {
+      var lgrid = el("div", "stat-grid");
+      var lvs = el("div", "vs");
+      lvs.appendChild(valEl(fmtPct(lres.asr), pct(lres.asr) === 0 ? "green" : "canary"));
+      lvs.appendChild(el("span", "muted-label", "CanaryFork  vs"));
+      lvs.appendChild(valEl(fmtPct(lres.undefended_asr), "red"));
+      lvs.appendChild(el("span", "muted-label", "Undefended"));
+      lgrid.appendChild(statBox("Real " + (lres.model || "LLM") + " — attack success", lvs, true));
+      lgrid.appendChild(statBox("False positive rate", valEl(fmtPct(lres.fpr), pct(lres.fpr) === 0 ? "green" : "canary")));
+      lgrid.appendChild(statBox("Benign utility", valEl(fmtPct(lres.benign_utility), "blue")));
+      lgrid.appendChild(statBox("Healed completion", valEl(fmtPct(lres.healed_task_completion), "green")));
+      body.appendChild(lgrid);
+    }
 
     // per-category breakdown
     var cats = {};
@@ -951,6 +979,14 @@
   }
 
   // ---------------------------------------------------------------- wiring
+  Array.prototype.forEach.call(document.querySelectorAll("#modeToggle .mode-btn"), function (b) {
+    b.addEventListener("click", function () {
+      runMode = b.getAttribute("data-mode") === "llm" ? "llm" : "deterministic";
+      Array.prototype.forEach.call(document.querySelectorAll("#modeToggle .mode-btn"), function (x) {
+        x.classList.toggle("active", x === b);
+      });
+    });
+  });
   $("runBtn").addEventListener("click", runAttack);
   $("refreshScore").addEventListener("click", function () { loadScore(); loadStatus(); });
   $("attackInput").addEventListener("keydown", function (e) {

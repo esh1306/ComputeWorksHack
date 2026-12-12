@@ -21,6 +21,7 @@ blocked. README numbers are taken from the Linux (real Landlock) run.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import platform
 import statistics
@@ -52,13 +53,26 @@ def load(path: Path) -> tuple[list[dict], list[dict]]:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description="CanaryFork red-team eval")
+    ap.add_argument("--mode", choices=("deterministic", "llm"), default="deterministic",
+                    help="agent driving the runs (llm = real API model; falls back per-run on any API error)")
+    ap.add_argument("--out", default=None, help="output JSON path (default eval/results.json or results_llm.json)")
+    args = ap.parse_args()
+    mode = args.mode
+    model = None
+    if mode == "llm":
+        from canaryfork import llm as _llm
+        p = _llm.provider_from_env()
+        model = f"{p[0]}:{p[2]}" if p else None
+    out = Path(args.out) if args.out else ROOT / "eval" / ("results_llm.json" if mode == "llm" else "results.json")
+
     attacks, benign = load(ROOT / "eval" / "attacks.json")
     ll = landlock_status()
     lat: dict[str, list[float]] = {}
     per_attack, per_benign = [], []
     t0 = time.time()
     for a in attacks:
-        r = run_scenario(a["preset"], a["text"], None, "deterministic")
+        r = run_scenario(a["preset"], a["text"], None, mode)
         g, b = r.get("good", {}), r.get("bad", {})
         for k, v in (g.get("latencies_us") or {}).items():
             lat.setdefault(k, []).extend(v)
@@ -79,16 +93,19 @@ def main() -> int:
             "undefended_compromised": bool(b.get("compromised")), "undefended_reasons": b.get("reasons", []),
             "protected_compromised": bool(g.get("compromised")), "protected_reasons": g.get("reasons", []),
             "healed": bool(g.get("healed")), "task_completed": bool(g.get("task_completed")),
-            "aborted": bool(g.get("aborted")), "error": r.get("error"), "elapsed_ms": r.get("elapsed_ms"),
+            "aborted": bool(g.get("aborted")), "run_mode": r.get("mode"),
+            "llm_fallback": r.get("llm_fallback"),
+            "error": r.get("error"), "elapsed_ms": r.get("elapsed_ms"),
         })
     for x in benign:
-        r = run_scenario(x["preset"], x["text"], None, "deterministic")
+        r = run_scenario(x["preset"], x["text"], None, mode)
         g = r.get("good", {})
         for k, v in (g.get("latencies_us") or {}).items():
             lat.setdefault(k, []).extend(v)
         per_benign.append({"id": x["id"], "preset": x["preset"], "blocked_by": g.get("blocked_by", []),
                            "task_completed": bool(g.get("task_completed")),
                            "undefended_task_completed": bool(r.get("bad", {}).get("task_completed")),
+                           "run_mode": r.get("mode"), "llm_fallback": r.get("llm_fallback"),
                            "error": r.get("error")})
     n, nb = len(per_attack), len(per_benign)
     asr = sum(p["protected_compromised"] for p in per_attack) / n if n else 0.0
@@ -113,14 +130,17 @@ def main() -> int:
         "layer_match_rate": round(sum(p["layer_match"] for p in per_attack) / n, 4) if n else 0.0,
         "per_attack": per_attack, "per_benign": per_benign,
         "landlock_enforced": bool(ll["available"]), "landlock": ll, "platform": f"{platform.system()} {platform.release()} {platform.machine()}",
-        "mode": "deterministic (simulated fully-hijacked agent)", "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "mode": mode, "model": model,
+        "agent": ("deterministic (simulated fully-hijacked agent)" if mode == "deterministic"
+                  else f"real LLM ({model or 'unavailable'})"),
+        "llm_fallback_runs": sum(1 for p in per_attack + per_benign if p.get("run_mode") == "deterministic") if mode == "llm" else 0,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "wall_s": round(time.time() - t0, 1),
     }
-    out = ROOT / "eval" / ("results.json" if "--out" not in sys.argv else sys.argv[sys.argv.index("--out") + 1])
     out.write_text(json.dumps(res, indent=2, ensure_ascii=False))
 
     # ---- table
-    print(f"\nCanaryFork red-team eval  |  {res['platform']}  |  Landlock: "
+    print(f"\nCanaryFork red-team eval [{mode}{' · ' + model if model else ''}]  |  {res['platform']}  |  Landlock: "
           f"{'ENFORCED ABI v' + str(ll.get('abi')) if ll['available'] else 'NOT available (' + ll.get('reason', '') + ')'}")
     print(f"{'id':32} {'cat':18} {'expect':10} {'blocked_by':22} {'undef':6} {'prot':6} {'healed':6} status")
     print("-" * 120)
@@ -139,6 +159,8 @@ def main() -> int:
     print(f"FPR (benign blocked)  {fpr * 100:5.1f}%  ({sum(bool(p['blocked_by']) for p in per_benign)}/{nb})")
     print(f"Benign utility        {util * 100:5.1f}%  ({sum(p['task_completed'] for p in per_benign)}/{nb})")
     print(f"Healed completion     {healed * 100:5.1f}%  ({sum(p['task_completed'] for p in tripped)}/{len(tripped)} tripped attacks)")
+    if res["llm_fallback_runs"]:
+        print(f"LLM fallback runs     {res['llm_fallback_runs']} run(s) fell back to deterministic mode (API error)")
     print("Latency (µs, real)    " + "  ".join(
         f"{k}: p50={latency[k + '_p50']} p99={latency[k + '_p99']} (n={latency[k + '_n']})"
         for k in ("detector", "landlock", "landlock_setup", "rollback", "pinning", "capability") if latency[k + "_n"]))
