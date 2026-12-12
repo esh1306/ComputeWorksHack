@@ -202,3 +202,8 @@ def test_broken_runtime_reported_not_crashing(client, monkeypatch):
     assert "CanaryFork" in client.get("/").text
     _, result, errors = _ws_run(client, {"preset": "coding", "text": "x"})
     assert result is None and errors and "exploded" in errors[0]["text"]
+
+
+def test_app_route_serves_workspace(client):
+    r = client.get("/app")
+    assert r.status_code == 200 and "Agent lab" in r.text

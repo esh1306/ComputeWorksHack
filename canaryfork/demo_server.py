@@ -57,8 +57,8 @@ def _candidates(rel: str) -> list[Path]:
     return seen
 
 
-def _ui_path() -> Path | None:
-    for p in _candidates("ui/index.html"):
+def _ui_path(name: str = "index.html") -> Path | None:
+    for p in _candidates(f"ui/{name}"):
         if p.is_file():
             return p
     return None
@@ -298,6 +298,14 @@ _FALLBACK_HTML = """<!doctype html><html><head><meta charset="utf-8"><title>Cana
 
 
 @app.get("/", response_class=HTMLResponse)
+def landing() -> HTMLResponse:
+    p = _ui_path("landing.html") or _ui_path()
+    if p is None:
+        return HTMLResponse(_FALLBACK_HTML)
+    return HTMLResponse(p.read_text(encoding="utf-8"), headers={"Cache-Control": "no-store"})
+
+
+@app.get("/app", response_class=HTMLResponse)
 def index() -> HTMLResponse:
     p = _ui_path()
     if p is None:

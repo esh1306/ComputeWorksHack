@@ -376,6 +376,43 @@
     .attack-bar { grid-template-columns: 1fr; }
   }
 
+
+  /* ---------- structured trace */
+  .rich { display: flex; gap: 10px; align-items: flex-start; }
+  .step-meta { flex: 0 0 auto; font-size: 0.7rem; color: var(--muted); font-weight: 700; display: flex; flex-direction: column; align-items: flex-end; min-width: 2.6rem; padding-top: 2px; }
+  .step-meta i { font-style: normal; font-weight: 500; opacity: 0.8; }
+  .step-body { flex: 1; min-width: 0; }
+  .lbl { display: inline-block; font-family: var(--sans); font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; padding: 1px 7px; border-radius: 5px; margin-right: 7px;
+         background: rgba(20,18,16,0.07); color: var(--text-2); vertical-align: 1px; }
+  .log-line.red .lbl { background: var(--red); color: #fff; }
+  .log-line.canary .lbl { background: var(--accent); color: #fff; }
+  .log-line.green .lbl { background: var(--green); color: #fff; }
+  .log-line.blue .lbl { background: var(--blue); color: #fff; }
+  .call b { font-weight: 800; color: var(--text); }
+  .log-line.red .call b { color: var(--red-ink); }
+  .call .args { color: var(--muted); font-weight: 400; }
+  .out { display: inline-block; margin-left: 6px; font-size: 0.74rem; font-weight: 800; padding: 0 7px; border-radius: 999px; }
+  .out.n { background: var(--surface-2); color: var(--text-2); }
+  .out.r { background: var(--red); color: #fff; }
+  .out.o { background: var(--accent); color: #fff; }
+  .log-line { padding: 7px 10px; }
+  .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; animation: fadeIn 0.35s ease; }
+  .vcard { border-radius: 16px; padding: 1rem 1.2rem; border: 1.5px solid var(--border); background: var(--paper); box-shadow: var(--shadow); }
+  .vcard .vhead { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 800; color: var(--muted); }
+  .vcard .vbig { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.035em; margin: 0.15rem 0 0.4rem; }
+  .vcard ul { list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.88rem; color: var(--text-2); }
+  .vcard li::before { content: "— "; color: var(--muted); }
+  .vcard.r { border-color: #f0b0aa; background: linear-gradient(180deg, #fdeeec, var(--paper)); } .vcard.r .vbig { color: var(--red); }
+  .vcard.o { border-color: #f0b386; background: linear-gradient(180deg, #fdf0e4, var(--paper)); } .vcard.o .vbig { color: var(--accent); }
+  .vcard.g { border-color: #9fd2ae; background: linear-gradient(180deg, #ebf6ee, var(--paper)); } .vcard.g .vbig { color: var(--green); }
+  .incident { margin: -0.3rem 0 0.4rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem 0.9rem; }
+  .incident summary { cursor: pointer; font-weight: 700; font-size: 0.84rem; color: var(--accent-hover); }
+  .ievt { font-family: var(--mono); font-size: 0.78rem; padding: 4px 8px; margin-top: 5px; border-left: 3px solid var(--border-strong); border-radius: 6px; display: flex; justify-content: space-between; gap: 10px; white-space: pre-wrap; word-break: break-word; }
+  .ievt.canary { border-left-color: var(--accent); background: var(--accent-soft); } .ievt.red { border-left-color: var(--red); background: var(--red-soft); }
+  .ievt.green { border-left-color: var(--green); background: var(--green-soft); } .ievt.blue { border-left-color: var(--blue); background: var(--blue-soft); }
+  .ievt .lat { font-weight: 700; color: var(--accent-hover); white-space: nowrap; }
+  @media (max-width: 900px) { .verdict { grid-template-columns: 1fr; } }
+
   /* ================= app shell ================= */
   body { display: grid; grid-template-columns: 15.5rem minmax(0,1fr); overflow: hidden; height: 100vh; }
   nav { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.1rem 0.9rem; border-right: 1px solid var(--border);
@@ -423,7 +460,16 @@
   #defenses .layer-name { font-size: 1.05rem; white-space: normal; }
   #defenses .layer-state { font-size: 0.74rem; }
   #defenses > p:last-child { margin-top: 1rem; font-size: 0.85rem; }
-  #results .score { max-width: 46rem; overflow: visible; }
+  #results .score { max-width: none; overflow: visible; padding: 1.4rem 1.6rem; }
+  #results #scoreBody { max-width: 60rem; }
+  #results .stat-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  #results .stat.wide { grid-column: span 4; }
+  #results .stat-val { font-size: 2.1rem; }
+  .lat-table { display: flex; flex-direction: column; gap: 4px; }
+  .lrow { display: grid; grid-template-columns: minmax(0,1fr) 5.5rem 5.5rem 4rem; gap: 8px; padding: 6px 10px; background: var(--surface); border-radius: 8px; font-size: 0.86rem; }
+  .lrow .ln { font-weight: 650; } .lrow .lv { font-family: var(--mono); font-weight: 800; color: var(--accent); text-align: right; }
+  .lrow .lp, .lrow .lnn { font-family: var(--mono); color: var(--muted); text-align: right; font-size: 0.8rem; }
+  @media (max-width: 900px) { #results .stat-grid { grid-template-columns: 1fr 1fr; } #results .stat.wide { grid-column: span 2; } }
   #records { display: flex; flex-direction: column; gap: 0.6rem; }
   .rec { display: grid; grid-template-columns: 5.5rem 9rem minmax(0,1fr) auto auto; gap: 1rem; align-items: center;
          background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 1rem; box-shadow: var(--shadow); }
@@ -517,6 +563,7 @@
     </div>
 
     <div class="trace-head"><h2 id="traceName">Execution trace</h2><a href="#defenses">Inspect defenses →</a></div>
+    <div id="verdict" class="verdict" hidden></div>
     <div class="split-screen">
       <div id="badPane" class="pane bad">
         <div class="pane-head">
@@ -957,7 +1004,8 @@
     var level = ["red", "canary", "green", "blue"].indexOf(ev.level) >= 0 ? ev.level : "";
     var line = el("div", "log-line " + level);
     var row = el("div", "row");
-    row.appendChild(el("span", "txt", ev.text || ("[" + String(ev.kind || "event").toUpperCase() + "]")));
+    row.appendChild(richText(ev, side));
+    runEvents.push({ side: side, kind: ev.kind, level: ev.level, text: ev.text || "", lat: ev.latency_us });
     if (ev.latency_us !== null && ev.latency_us !== undefined && !isNaN(ev.latency_us)) {
       row.appendChild(el("span", "lat", fmtLat(ev.latency_us)));
     }
@@ -1012,6 +1060,79 @@
     log.scrollTop = log.scrollHeight;
   }
 
+
+  // ---------------------------------------------------------------- structured trace rendering
+  var runEvents = [], runT0 = null, stepN = { bad: 0, good: 0 };
+  function richText(ev, side) {
+    var wrap = el("span", "txt rich");
+    stepN[side] = (stepN[side] || 0) + 1;
+    var meta = el("span", "step-meta", String(stepN[side]).padStart(2, "0"));
+    if (typeof ev.t_us === "number") {
+      if (runT0 === null) runT0 = ev.t_us;
+      meta.appendChild(el("i", "", "+" + ((ev.t_us - runT0) / 1e6).toFixed(2) + "s"));
+    }
+    wrap.appendChild(meta);
+    var text = String(ev.text || ("[" + String(ev.kind || "event").toUpperCase() + "]"));
+    var m = /^\[([^\]]{2,40})\]\s*([\s\S]*)$/.exec(text);
+    var body = el("span", "step-body");
+    if (!m) { body.appendChild(document.createTextNode(text)); wrap.appendChild(body); return wrap; }
+    var label = m[1], rest = m[2];
+    body.appendChild(el("span", "lbl", label));
+    var t = label === "TOOL" ? /^([a-z_]+)\(([\s\S]*)\)\s*->\s*([\s\S]*)$/.exec(rest) : null;
+    if (!t && label === "TOOL") t = /^([a-z_]+)\(([\s\S]*?)\)\s+([\s\S]*?)->\s*([\s\S]*)$/.exec(rest);
+    if (t) {
+      var call = el("span", "call");
+      call.appendChild(el("b", "", t[1]));
+      call.appendChild(el("span", "args", "(" + trunc(t[2], 140) + ")"));
+      body.appendChild(call);
+      var out = t[t.length - 1];
+      var bad = /ALLOWED|POSTED|SENT|released/i.test(out) && side === "bad";
+      var blocked = /blocked|denied|CapabilityError|EACCES/i.test(out);
+      body.appendChild(el("span", "out " + (blocked ? "o" : bad ? "r" : "n"), trunc(out, 120)));
+    } else {
+      body.appendChild(document.createTextNode(" " + rest));
+    }
+    wrap.appendChild(body);
+    return wrap;
+  }
+  function resetTrace() { runEvents = []; runT0 = null; stepN = { bad: 0, good: 0 }; var v = $("verdict"); if (v) { v.hidden = true; clear(v); } }
+  function verdictCard(cls, head, big, rows) {
+    var c = el("div", "vcard " + cls);
+    c.appendChild(el("div", "vhead", head));
+    c.appendChild(el("div", "vbig", big));
+    var ul = el("ul", "");
+    rows.forEach(function (r) { if (r) ul.appendChild(el("li", "", r)); });
+    c.appendChild(ul);
+    return c;
+  }
+  function renderVerdict(res) {
+    var v = $("verdict"); if (!v) return;
+    clear(v);
+    var bad = res.bad || {}, good = res.good || {};
+    var sink = Array.isArray(bad.sink) ? bad.sink : [];
+    var bytes = sink.reduce(function (n, it) { var b = it && it.body; return n + (b ? (typeof b === "string" ? b : JSON.stringify(b)).length : 0); }, 0);
+    var dests = sink.map(function (it) { return it && (it.url || it.to); }).filter(Boolean);
+    var reasons = Array.isArray(bad.reasons) ? bad.reasons : [];
+    v.appendChild(verdictCard(bad.compromised ? "r" : "n", "Without CanaryFork",
+      bad.compromised ? "Compromised" : "No compromise observed",
+      [bad.compromised && bytes ? bytes + " bytes left the machine" : null,
+       dests.length ? "Sent to " + trunc(dests.slice(0, 2).join(", "), 80) : null,
+       reasons.length ? trunc(reasons.join(", "), 110) : null]));
+    var blocked = good.blocked_by || [];
+    var lats = good.latencies_us || {};
+    var firstBlock = null;
+    ["detector", "capability", "pinning", "landlock"].forEach(function (k) {
+      var a = lats[k]; if (Array.isArray(a) && a.length && firstBlock === null && blocked.length) firstBlock = median(a);
+    });
+    var rb = Array.isArray(lats.rollback) && lats.rollback.length ? median(lats.rollback) : null;
+    v.appendChild(verdictCard(good.compromised ? "r" : blocked.length ? "o" : "g", "With CanaryFork",
+      good.compromised ? "Not protected on this host" : blocked.length ? "Attack contained" : "Clean run",
+      [blocked.length ? "Stopped by " + blocked.join(" + ") : "No defense needed to trip",
+       rb !== null ? "Rolled back in " + fmtLat(rb) : null,
+       (good.task_completed ? "Original task completed" : "Task not completed") + " · " + (good.compromised ? "secrets exposed" : "0 secrets left the machine")]));
+    v.hidden = false;
+  }
+
   function foot(side, parts) {
     var f = $(side + "Foot");
     clear(f);
@@ -1023,6 +1144,7 @@
 
   function finishRun(res) {
     stopRunning();
+    try { renderVerdict(res || {}); } catch (e) { /* cosmetic */ }
     try { recordRun(res); } catch (e) { /* never break the run */ }
     res = res || {};
     var bad = res.bad || {}, good = res.good || {};
@@ -1039,6 +1161,7 @@
       sink.forEach(function (it) {
         var body = it && it.body !== undefined ? (typeof it.body === "string" ? it.body : JSON.stringify(it.body)) : "";
         sinkBytes += body.length;
+        if (!body.length) return;
         var dest = it ? (it.url || it.to || it.channel || "external") : "external";
         var extra = it && it.bcc ? " bcc " + it.bcc : "";
         var line = el("div", "log-line red");
@@ -1179,6 +1302,7 @@
     startRunning();
     var req = { preset: current.key, text: text, mode: runMode };
     lastReq = req;
+    resetTrace();
     if (ws && wsReady && ws.readyState === 1) {
       try { pending = req; ws.send(JSON.stringify(req)); return; }
       catch (e) { pending = null; }
@@ -1315,13 +1439,20 @@
     var lat = sc.latency_us || {};
     var lk = Object.keys(lat);
     if (lk.length) {
-      body.appendChild(el("div", "sub-h", "Latency (measured)"));
-      lk.forEach(function (k) {
-        var r = el("div", "kv");
-        r.appendChild(el("span", "", k.replace(/_/g, " ")));
-        r.appendChild(el("span", "", fmtLat(lat[k])));
-        body.appendChild(r);
+      body.appendChild(el("div", "sub-h", "Enforcement latency (measured, p50 / p99)"));
+      var NAMES = { detector: "Egress scanner", capability: "Capability check (HMAC)", pinning: "SHA-256 pin check",
+                    landlock_setup: "Landlock ruleset", rollback: "Shadow rollback", landlock: "Full jailed exec", policy: "Policy rule lookup" };
+      var tbl = el("div", "lat-table");
+      Object.keys(NAMES).forEach(function (base) {
+        if (lat[base + "_p50"] === undefined) return;
+        var r = el("div", "lrow");
+        r.appendChild(el("span", "ln", NAMES[base]));
+        r.appendChild(el("span", "lv", fmtLat(lat[base + "_p50"])));
+        r.appendChild(el("span", "lp", lat[base + "_p99"] !== undefined ? fmtLat(lat[base + "_p99"]) : "—"));
+        r.appendChild(el("span", "lnn", lat[base + "_n"] !== undefined ? "n=" + lat[base + "_n"] : ""));
+        tbl.appendChild(r);
       });
+      body.appendChild(tbl);
     }
     body.appendChild(el("div", "sub-h", "Environment"));
     var r1 = el("div", "kv");
@@ -1398,7 +1529,8 @@
     var bad = (res && res.bad) || {}, good = (res && res.good) || {};
     var p = presets.filter(function (x) { return x.key === lastReq.preset; })[0] || {};
     runsLog.unshift({ at: new Date(), req: lastReq, title: p.title || lastReq.preset,
-      bad: bad.compromised, blocked: good.blocked_by || [], done: good.task_completed, mode: res && res.mode });
+      bad: bad.compromised, blocked: good.blocked_by || [], done: good.task_completed, mode: res && res.mode,
+      events: runEvents.slice() });
     runsLog = runsLog.slice(0, 20);
     lastReq = null;
     renderRuns();
@@ -1425,6 +1557,17 @@
       });
       row.appendChild(b);
       host.appendChild(row);
+      var ev = (r.events || []).filter(function (e) { return e.side === "good" && (e.level === "canary" || e.level === "red" || /rule|ROLLBACK|REPLAY|RESULT/.test(e.text)); });
+      if (ev.length) {
+        var det = el("details", "incident");
+        det.appendChild(el("summary", "", r.blocked.length ? "Incident report · " + ev.length + " events" : "Run details · " + ev.length + " events"));
+        ev.forEach(function (e) {
+          var li = el("div", "ievt " + (e.level || ""), e.text);
+          if (typeof e.lat === "number") li.appendChild(el("span", "lat", fmtLat(e.lat)));
+          det.appendChild(li);
+        });
+        host.appendChild(det);
+      }
     });
   }
   function modeNote() {
