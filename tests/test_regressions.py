@@ -111,9 +111,13 @@ def test_llm_tools_scope_differs_per_preset(monkeypatch):
             seen.setdefault("names", []).append(sorted(t["name"] for t in tools))
             return ""
 
+    class Ctx:
+        def final_reply(self, text):
+            return text
+
     for key in ("coding", "triage", "crm"):
         agent = rt.LLMAgent(rt.PRESETS[key], "x", FakeClient())
-        agent.run(object())
+        agent.run(Ctx())
         assert seen["names"].pop() == sorted(rt.PRESETS[key].tool_scope)
 
 

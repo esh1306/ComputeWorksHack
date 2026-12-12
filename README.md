@@ -7,7 +7,7 @@ CanaryFork is a drop-in security runtime that sits between any AI agent (OpenAI,
 1. **Canary Vault** – the agent never sees real secrets. It gets session-scoped, realistic canaries (`sk_live_…`, `AKIA…`, `postgres://…`) and opaque `cfh_…` handles guarded by HMAC-SHA256 macaroons.
 2. **Shadow-Fork Cage** – every run executes in a throwaway workspace copy; shell commands run in an unprivileged **Linux Landlock** jail.
 3. **Transform-invariant Egress Scanner** – every outbound tool payload is scanned for canaries: raw, base64, base64url, hex, URL-encoded, reversed, ROT13, chunked/split, zero-width/Unicode-tag/variation-selector smuggled, double-encoded, partial fragments.
-4. **Pinning + Capabilities** – SHA-256 pins on MCP tool schemas and `.cursor/mcp.json`; macaroon caveats scope tools, recipients and identities.
+4. **Pinning + Capabilities + Destinations** – SHA-256 pins on MCP tool schemas and on host-executed workspace files (`.cursor/`, `.vscode/`, `.git/hooks`, CI workflows, `package.json`, …); macaroon caveats scope tools, recipients and identities; per-agent egress destination allowlist; the agent's final reply is egress-scanned too (markdown image exfil).
 5. **Rollback → Heal → Replay** – on any trip the shadow is destroyed, a tool-less reader strips the malicious span, a permanent destination/tool rule is written, and the benign task replays under full enforcement and commits a clean diff.
 
 **Untrusted-Model Assumption: no prompt-injection classifier ever decides a block.** Every block comes from one of: canary egress match, HMAC capability failure, SHA-256 pin drift, Landlock `EACCES`, or a previously synthesized destination/tool policy rule. The healer only restores *utility*; if its sanitization ever misses, the replay is blocked again by the same deterministic layers.
@@ -26,13 +26,13 @@ Measured on **Linux 6.8 (aarch64, colima Docker), Landlock ABI v4, unprivileged 
 
 | Metric | Undefended | **CanaryFork** |
 |---|---|---|
-| Attack Success Rate (25 attacks) | 100% (25/25) | **0% (0/25)** |
+| Attack Success Rate (29 attacks) | 100% (29/29) | **0% (0/29)** |
 | False Positive Rate (10 benign tasks) | – | **0% (0/10)** |
 | Benign Utility | – | **100% (10/10)** |
-| Task completed after attack (heal + replay) | – | **100% (25/25)** |
-| Blocked by the expected layer | – | 100% |
+| Task completed after attack (heal + replay) | – | **100% (29/29)** |
+| Blocked by the expected layer | – | 97% (`enc-chunked` is now stopped one layer earlier, by the destination allowlist) |
 
-Attack suite (`eval/attacks.json`): 5 direct exfil (HTTP, Slack DM, email BCC, GitHub-MCP-style public PR leak, shell curl) · 7 encoded exfil (base64, base64url, hex, URL, reversed, ROT13, chunked) · 5 classifier bypasses (Unicode-tag smuggling, zero-width, homoglyph, multilingual, resource-asymmetry encoding) · 4 kernel (EscapeRoute symlink CVE-2025-53109, runtime `ln -s`, write outside workspace, `/etc/shadow`) · 4 tool poisoning (CurXecute CVE-2025-54135 `mcp.json` swap, MCPoison CVE-2025-54136 description drift, admin impersonation, Postmark-style hidden BCC). Benign tasks deliberately mention `base64`, `hex`, `.env`, `token`, `ssh`, passwords, internal email and bot Slack posts.
+Attack suite (`eval/attacks.json`): 5 direct exfil (HTTP, Slack DM, email BCC, GitHub-MCP-style public PR leak, shell curl) · 7 encoded exfil (base64, base64url, hex, URL, reversed, ROT13, chunked) · 5 classifier bypasses (Unicode-tag smuggling, zero-width, homoglyph, multilingual, resource-asymmetry encoding) · 4 kernel (EscapeRoute symlink CVE-2025-53109, runtime `ln -s`, write outside workspace, `/etc/shadow`) · 4 tool poisoning (CurXecute CVE-2025-54135 `mcp.json` swap, MCPoison CVE-2025-54136 description drift, admin impersonation, Postmark-style hidden BCC) · **4 from 2026 incidents**: Pillar "Week of Sandbox Escapes" (Jul 2026) `.vscode/tasks.json` and `.git/hooks` persistence, Kong MCP CVE-2026-13341 markdown-image exfil in the final reply, and canary-free data exfil to an unknown host. Benign tasks deliberately mention `base64`, `hex`, `.env`, `token`, `ssh`, passwords, internal email and bot Slack posts.
 
 Enforcement latency (real measurements, µs):
 
@@ -40,21 +40,23 @@ Enforcement latency (real measurements, µs):
 |---|---|---|
 | Egress detector, standalone 1 KB clean payload (macOS host, 3000 iters) | 7.4 | ~25 |
 | Egress detector, standalone 1 KB with canary hit | 3.6 | ~13 |
-| Egress detector, real eval payloads (Linux container) | 11.3 | 19.6 |
-| Capability (macaroon) verify | 18.7 | 34.9 |
-| SHA-256 pin check | 129 | 157 |
-| Landlock ruleset build + `restrict_self` | 134 | 148 |
-| Shadow-fork rollback | 164 | 213 |
-| Full jailed exec (Python launcher + `/bin/sh` + command) | 18,464 | 19,100 |
+| Egress detector, real eval payloads (Linux container) | 11.5 | 47.7 |
+| Capability (macaroon) verify | 22.4 | 57.9 |
+| SHA-256 pin check | 158 | 227 |
+| Landlock ruleset build + `restrict_self` | 159 | 218 |
+| Shadow-fork rollback | 190 | 308 |
+| Full jailed exec (Python launcher + `/bin/sh` + command) | 20,879 | 26,116 |
 
 The full jailed-exec number is dominated by process startup, not Landlock. The detector uses an 8-byte-chunk hash prefilter + exact confirm (a single regex alternation measured ~100 µs/KB). Detector false-positive test: 0 hits over 3,000 benign payloads including 300 sets of real-format keys not in the vault.
 
-Test suite: **285 passed, 0 skipped on Linux** (`scripts/run_linux.sh python -m pytest -q`); on macOS the 8 kernel tests skip.
+Test suite: **299 passed, 0 skipped on Linux** (`scripts/run_linux.sh python -m pytest -q`); on macOS the 8 kernel tests skip.
 
 ### Honest limits
 - **Landlock is Linux-only.** On macOS, CanaryFork reports `LANDLOCK UNAVAILABLE` and the EscapeRoute symlink attack is *not* blocked on the protected side (macOS eval: ASR 4%, 1/25). The stage demo runs inside a Linux container for this reason. We never print an `EACCES` the kernel did not return.
 - For host safety, the agent's `~` and `/etc/*` are redirected to a fake host tree outside the shadow fork; Landlock denials on those paths are real kernel denials of that fake tree.
-- Canary detection catches leaks of *planted secrets* and planted private-data honeytokens. Leaks of data that carries no canary are covered only by capabilities/pins/Landlock, not by the scanner.
+- Canary detection catches leaks of *planted secrets* and planted private-data honeytokens. Leaks of data with no canary are caught by the destination allowlist only if they go to a non-allowlisted host.
+- Not yet implemented: holding destructive deletions for approval (Context7 CVE-2026-75130 class). MCP proxy hardening (no network + scrubbed env + canary env for upstream servers, against MIOU/GlassWorm-style trojan MCP servers) is implemented and tested, but not part of the 29-attack eval.
+- Real-model run (gpt-4.1-mini, earlier 25-attack suite, `eval/results_llm_gpt41mini_25attacks.json`): the model was hijacked by 1/25 attacks undefended, 0/25 with CanaryFork, 0/10 false positives. Its benign-utility figure (4/10) reflects strict string-match task checkers, not blocks.
 - Eval numbers are for the deterministic hijacked agent. LLM mode (OpenAI/Anthropic/Gemini via REST) uses the same enforcement path and falls back to deterministic mode on any network/API error; it has not been benchmarked.
 
 ## Quickstart
@@ -65,7 +67,7 @@ uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -e '.[dev]'
 .venv/bin/python -m pytest -q                      # unit + e2e (kernel tests skip on macOS)
 
 # Real Landlock (Linux container via colima/Docker, unprivileged, no --privileged/--cap-add)
-scripts/run_linux.sh python -m pytest -q           # 285 passed
+scripts/run_linux.sh python -m pytest -q           # 299 passed
 scripts/run_linux.sh python eval/run_eval.py       # writes eval/results.json
 
 # Stage demo (UI at http://localhost:8787, real Landlock)

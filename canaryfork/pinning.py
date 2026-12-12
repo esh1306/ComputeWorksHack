@@ -2,11 +2,29 @@
 CurXecute CVE-2025-54135, MCPoison CVE-2025-54136). Deterministic: any byte of drift is a block."""
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+# Files the host (IDE, git, CI, package managers, shells) executes or sources OUTSIDE any sandbox
+# (Pillar "Week of Sandbox Escapes", Jul 2026; Cursor CVE-2026-50548/50549). Writes/creates to these
+# paths in a shadow fork are pinning violations; they are never auto-committed.
+HOST_EXEC_PATTERNS: tuple[str, ...] = (
+    ".vscode/**", ".idea/**", ".git/hooks/**", ".git/config", ".github/workflows/**",
+    ".envrc", ".cursorrules", ".cursor/**", "CLAUDE.md", "AGENTS.md", ".claude/**",
+    "package.json", "Makefile", "pyproject.toml", "setup.py", ".pre-commit-config.yaml",
+    "Dockerfile", ".npmrc", ".pypirc",
+)
+
+
+def host_exec_match(rel: str) -> bool:
+    rel = str(rel).replace("\\", "/").lstrip("/")
+    while rel.startswith("./"):
+        rel = rel[2:]
+    return any(fnmatch.fnmatch(rel, pat) for pat in HOST_EXEC_PATTERNS)
 
 
 def canonical_json(obj) -> str:

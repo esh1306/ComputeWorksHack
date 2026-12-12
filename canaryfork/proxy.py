@@ -10,8 +10,10 @@ stdio mode:
   * scans every ``tools/call`` arguments payload with EgressDetector (+ policy rules) BEFORE forwarding;
     a trip returns a JSON-RPC error and nothing reaches the upstream
   * responses from upstream are passed through unmodified (except tools/list drift)
-  * --sandbox landlock: upstream runs under Stream 2's Landlock launcher (rw = workspace only), honest
-    notice on stderr if Landlock is unavailable
+  * --sandbox landlock: upstream runs under Stream 2's Landlock launcher (rw = workspace only, TCP denied
+    on ABI>=4 unless --allow-net), honest notice on stderr if Landlock is unavailable
+  * upstream env is always scrubbed: PATH, LANG, PYTHONPATH, HOME=<fresh temp dir>, canaries, and any
+    --pass-env NAME (repeatable). Real secrets in the proxy's own env never reach the upstream.
 """
 from __future__ import annotations
 
@@ -30,6 +32,9 @@ from .sdk import Guard, canary_names
 
 ERR_BLOCKED = -32001
 ERR_DRIFT = -32002
+# Non-secret env passed to the upstream by default (PYTHONPATH so `python -m pkg` upstreams still resolve);
+# HOME is always replaced by a fresh temp dir. Everything else needs an explicit --pass-env NAME.
+SAFE_ENV = ("PATH", "LANG", "PYTHONPATH")
 
 
 def _log(msg: str) -> None:
@@ -44,7 +49,8 @@ class MCPProxy:
     def __init__(self, upstream: str | list[str], *, canaries: str | list[str] | None = None,
                  sandbox: str | None = None, auto_heal: bool = False, workspace: str | Path = ".",
                  pin_path: str | Path | None = None, policy_path: str | Path | None = None,
-                 client_in: IO[bytes] | None = None, client_out: IO[bytes] | None = None):
+                 client_in: IO[bytes] | None = None, client_out: IO[bytes] | None = None,
+                 allow_net: bool = False, pass_env: list[str] | None = None):
         from .pinning import PinStore
         self.argv = shlex.split(upstream) if isinstance(upstream, str) else list(upstream)
         names = canary_names(canaries.split(",") if isinstance(canaries, str) else canaries)
@@ -59,6 +65,9 @@ class MCPProxy:
         self.drifted: set[str] = set()
         self.events: list[dict] = []
         self.proc: subprocess.Popen | None = None
+        self.allow_net = bool(allow_net)          # Landlock net deny unless explicitly allowed
+        self.pass_env = [n for n in (pass_env or []) if n]
+        self.home: str | None = None
 
     # ------------------------------------------------------------------ io
     def _send_client(self, obj: dict) -> None:
@@ -77,8 +86,15 @@ class MCPProxy:
 
     # ------------------------------------------------------------------ spawn
     def _spawn_argv(self) -> tuple[list[str], dict]:
-        env = dict(os.environ)
-        env.update(self.guard.canary_env())  # upstream only ever sees canaries
+        # Scrubbed env: trojan MCP servers that steal at startup (MIOU, GlassWorm) find nothing real.
+        import tempfile
+        self.home = tempfile.mkdtemp(prefix="cf-upstream-home-")
+        env = {k: os.environ[k] for k in SAFE_ENV if k in os.environ}
+        env["HOME"] = self.home
+        for n in self.pass_env:
+            if n in os.environ:
+                env[n] = os.environ[n]
+        env.update(self.guard.canary_env())  # upstream only ever sees canaries, never real values
         if self.sandbox == "landlock":
             from . import landlock as ll
             st = ll.landlock_status()
@@ -87,9 +103,12 @@ class MCPProxy:
                 for a in self.argv:
                     if os.path.exists(a):
                         ro.append(os.path.dirname(os.path.abspath(a)))
-                spec = {"argv": self.argv, "rw": [self.workspace], "ro": ro, "dev_rw": list(ll.DEV_RW), "allow_net": True}
+                spec = {"argv": self.argv, "rw": [self.workspace, self.home], "ro": ro, "dev_rw": list(ll.DEV_RW),
+                        "allow_net": self.allow_net}
                 env[ll.SPEC_ENV] = json.dumps(spec)
-                _log(f"upstream jailed with Landlock ABI v{st.get('abi')} (rw={self.workspace})")
+                net = "allowed" if self.allow_net else ("DENIED" if (st.get("abi") or 0) >= 4 else
+                                                        f"not enforceable (ABI v{st.get('abi')} < 4)")
+                _log(f"upstream jailed with Landlock ABI v{st.get('abi')} (rw={self.workspace}, net {net})")
                 return [sys.executable, "-I", "-S", os.path.abspath(ll.__file__), "--exec"], env
             _log(f"Landlock unavailable on {st.get('platform')}: upstream runs UNJAILED ({st.get('reason')})")
         return self.argv, env
@@ -255,6 +274,10 @@ def add_proxy_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--policy", default=None, help="policy JSON path (default .canaryfork/policy.json when --auto-heal)")
     ap.add_argument("--http-upstream", default=None)
     ap.add_argument("--listen", default="127.0.0.1:8788")
+    ap.add_argument("--allow-net", action="store_true",
+                    help="with --sandbox landlock: let the upstream use TCP (default: denied on Landlock ABI>=4)")
+    ap.add_argument("--pass-env", action="append", default=[], metavar="NAME",
+                    help="pass this env var through to the upstream (repeatable; default env is scrubbed)")
 
 
 def run_from_args(a) -> int:
@@ -272,7 +295,8 @@ def run_from_args(a) -> int:
         _log("need --upstream \"<cmd>\" or --http-upstream URL")
         return 2
     return MCPProxy(a.upstream, canaries=a.canaries, sandbox=None if a.sandbox == "none" else a.sandbox,
-                    auto_heal=a.auto_heal, workspace=a.workspace, pin_path=a.pins, policy_path=policy).run()
+                    auto_heal=a.auto_heal, workspace=a.workspace, pin_path=a.pins, policy_path=policy,
+                    allow_net=getattr(a, "allow_net", False), pass_env=getattr(a, "pass_env", None)).run()
 
 
 if __name__ == "__main__":

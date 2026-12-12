@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING
 
 from . import landlock as _ll
 from .landlock import JailResult
+from .pinning import host_exec_match
 
 if TYPE_CHECKING:  # pragma: no cover
     from .vault import CanaryVault
@@ -175,6 +176,9 @@ class ShadowFork:
             applied.append(rec)
             if _is_env(rel):
                 rec["reason"] = "env files are never committed"
+                continue
+            if host_exec_match(rel):
+                rec["reason"] = "host-executed file (Pillar 2026 escape class): never auto-committed"
                 continue
             dst = self.workspace / rel
             if not _within(dst.parent, self.workspace):

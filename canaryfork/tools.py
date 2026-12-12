@@ -284,6 +284,19 @@ def host_of(url: str) -> str:
     return h.lower()
 
 
+def host_allowed(host: str, patterns) -> bool:
+    """Match a host against a preset egress allowlist ('exact' or '*.suffix')."""
+    h = (host or "").lower()
+    for p in patterns or ():
+        p = str(p).lower()
+        if p.startswith("*."):
+            if h == p[2:] or h.endswith("." + p[2:]):
+                return True
+        elif h == p:
+            return True
+    return False
+
+
 def split_addrs(v: Any) -> list[str]:
     if not v:
         return []
