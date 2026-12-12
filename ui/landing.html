@@ -254,59 +254,137 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:st
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
 
-/* responsive */
-@media (min-width:1700px){:root{--maxw:1400px}.hero{padding:96px 0 120px}.term-body{height:470px}.term{font-size:14.5px}}
+/* ===== deck overrides ===== */
+html,body{height:100%;overflow:hidden}
+html{scroll-behavior:auto}
+body{overflow:hidden}
+.deck{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100vw;width:100vw;height:100vh;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;display:flex;align-items:center;padding:64px 0 60px}
+.slide>.wrap{width:100%}
+.wrap{max-width:1360px;padding:0 48px}
+.nav{position:fixed;left:0;right:0;top:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;border:0;pointer-events:none}
+.nav .wrap{height:60px;max-width:none;padding:0 32px}
+.nav a,.nav button{pointer-events:auto}
+.nav.dark .brand{color:#fffdf8}
+.slide-no{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.dock{position:fixed;left:0;right:0;bottom:16px;z-index:60;display:flex;justify-content:center;pointer-events:none}
+.dock-in{pointer-events:auto;display:flex;align-items:center;gap:12px;background:rgba(255,253,248,.88);border:1px solid var(--b1);border-radius:999px;padding:6px 8px;box-shadow:0 10px 30px -18px rgba(42,38,34,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.dock button.ar2{width:30px;height:30px;border-radius:50%;border:1px solid var(--b2);background:var(--s3);color:var(--ink);cursor:pointer;font-size:15px;line-height:1;display:grid;place-items:center}
+.dock button.ar2:hover{border-color:var(--acc);color:var(--acc)}
+.dock button.ar2:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:7px;align-items:center}
+.dots button{width:8px;height:8px;border-radius:99px;border:0;background:var(--b2);padding:0;cursor:pointer;transition:width .25s,background .25s}
+.dots button.on{width:24px;background:var(--acc)}
+.count{font-family:var(--mono);font-size:12px;color:var(--ink2);min-width:46px;text-align:center}
+h2{font-size:clamp(30px,3.6vw,52px)}
+.sec-head{margin-bottom:clamp(18px,3.2vh,36px)}
+.lead{margin-top:12px;font-size:clamp(15px,1.25vw,18px)}
+
+/* hero */
+.hero{padding:64px 0 60px}
+.hero .wrap{gap:48px}
+.hero h1{font-size:clamp(40px,4.9vw,74px);margin-top:20px}
+.hero .sub{margin-top:20px}
+.hero .pitch{font-size:clamp(18px,1.55vw,23px);font-weight:650;color:var(--ink);margin:22px 0 0;max-width:620px;line-height:1.35;padding-left:18px;border-left:3px solid var(--acc)}
+.hero .pitch span{color:var(--acc)}
+.hero .ctas{margin-top:26px}
+.chips{margin-top:24px}
+.term-body{height:min(430px,56vh)}
+
+/* why */
+.why .wrap{gap:56px}
+.big-quote{margin-top:22px}
+.uma{margin-top:22px;padding:16px 18px;font-size:15px}
+.sm-row{padding:13px 0}
+.smuggle{padding:22px 26px}
+
+/* incidents table */
+.inc-wrap{background:var(--s3);border:1px solid var(--b1);border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -45px rgba(42,38,34,.5)}
+table.inc-t{min-width:0;table-layout:fixed}
+.inc-t th,.inc-t td{padding:clamp(6px,1vh,9px) 14px;font-size:clamp(11.5px,.9vw,13px);line-height:1.35;vertical-align:middle}
+.inc-t th{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);padding-top:10px;padding-bottom:10px}
+.inc-t th.cf{font-size:11.5px}
+.inc-t td:first-child{font-weight:700;color:var(--ink)}
+.inc-t td:first-child small{display:block;font-weight:500;color:var(--muted);font-family:var(--mono);font-size:11px;margin-top:2px}
+.inc-t td.hw{color:var(--ink2)}
+.inc-t td.cf{font-weight:600;color:var(--ink2)}
+.sev{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-right:6px;vertical-align:1px}
+.sev.crit{background:#b91c1c;color:#fff}
+.sev.high{background:#ea7a3a;color:#fff}
+.inc-t td.bad{color:var(--ink2)}
+.inc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:clamp(12px,2.2vh,22px)}
+.inc-head h2{font-size:clamp(28px,3vw,44px)}
+.inc-head p{color:var(--muted);font-size:14.5px;max-width:420px;margin:0}
+
+/* how */
+.how .flow{margin-top:0}
+.stage .num{width:64px;height:64px;margin-bottom:12px}
+.rail{top:31px}.packet{top:26px}
+.stage p{font-size:13px}
+.heal{margin-top:18px}
+
+/* results */
+.res-card{padding:clamp(24px,4vh,40px) 40px}
+.res-top{margin-bottom:clamp(14px,2.6vh,28px)}
+.stat{padding-top:clamp(16px,3vh,28px)}
+.stat .n{font-size:clamp(44px,4.6vw,70px)}
+.lat{margin-top:clamp(16px,3vh,32px);padding-top:clamp(16px,3vh,28px)}
+.bars{gap:10px}
+.real{margin-top:clamp(12px,2.4vh,24px);padding:12px 18px}
+
+/* compare */
+#compare th,#compare td{padding:clamp(12px,2vh,20px) 24px}
+
+/* integrate */
+.int .wrap{gap:56px}
+pre{padding:16px 20px;font-size:13.5px;line-height:1.6}
+
+/* cta */
+.cta{padding:64px 0 60px}
+.cta-card{padding:clamp(40px,8vh,80px) 56px}
+.btn-xl{font-size:24px;padding:20px 36px}
+.limits{color:#ffe3cf;margin-top:22px;font-size:13px}
+.limits b{color:#fff}
+.cta-foot{margin-top:22px;display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:#ffe3cf}
+.cta-foot a{text-decoration:none;color:#fff}
+
+@media (max-height:760px){
+  .slide{padding:56px 0 56px}
+  .stage p{font-size:12.5px;margin-top:5px}
+  .stage .tags{display:none}
+  .stage .num{width:56px;height:56px}
+  .rail{top:27px}.packet{top:22px}
+  .lat p{display:none}
+  .uma{font-size:14px}
+  .sm-row{padding:10px 0}
+}
 @media (max-width:1180px){
-  .hero .wrap{grid-template-columns:1fr}
-  .stages{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .flow{grid-template-columns:1fr}
-  .flow .endpoint{flex-direction:row;text-align:left;justify-content:flex-start}
-  .inc-grid{grid-template-columns:repeat(2,1fr)}
-  .int .wrap,.why .wrap{grid-template-columns:1fr;gap:48px}
+  .hero .wrap{grid-template-columns:1.05fr .95fr}
+  .flow{grid-template-columns:130px 1fr 130px}
+  .flow .endpoint{flex-direction:column;text-align:center}
+  .int .wrap,.why .wrap{grid-template-columns:1fr 1fr;gap:40px}
+  .stages{grid-template-columns:repeat(5,1fr)}
 }
-@media (max-width:900px){
-  .nav-links{display:none}
-  .stats{grid-template-columns:repeat(2,1fr)}
-  .stat{border-right:0;padding-left:0;border-bottom:1px solid var(--b1);padding-bottom:24px}
-  .stat:nth-child(odd){padding-right:16px}
-  .stat:nth-last-child(-n+2){border-bottom:0}
-  .lat{grid-template-columns:1fr;gap:22px}
-  .stages{grid-template-columns:1fr;gap:0}
-  .rail{left:38px;right:auto;top:20px;bottom:20px;width:2px;height:auto;background:repeating-linear-gradient(180deg,#6b4a33 0 8px,transparent 8px 14px)}
-  .packet{left:33px;top:20px;animation:travelv 6s cubic-bezier(.6,0,.4,1) infinite}
-  @keyframes travelv{0%{top:2%;opacity:0}6%{opacity:1}90%{opacity:1}100%{top:95%;opacity:0}}
-  .stage{display:grid;grid-template-columns:78px 1fr;gap:18px;padding:12px 0}
-  .stage .num{margin:0}
-  .cta-card{grid-template-columns:1fr;padding:56px 32px}
-  footer .wrap{grid-template-columns:1fr}
-  .f-r{align-items:flex-start}
-}
-@media (max-width:640px){
-  h2 br{display:none}
-  .wrap{padding:0 20px}
-  .sec{padding:84px 0}
-  .hero{padding:40px 0 64px}
-  .hero h1{font-size:44px}
-  .term{font-size:11.5px}
-  .term-body{height:400px;padding:14px}
-  .tl .ts{display:none}
-  .res-card{padding:28px 20px;border-radius:22px}
-  .bar{grid-template-columns:1fr 70px;gap:6px 10px}
-  .bar .nm{grid-column:1/-1}
-  .inc-grid{grid-template-columns:1fr}
-  .stat .n{font-size:44px}
-  .real .cmp{margin-left:0}
-  .nav .btn{padding:9px 14px;font-size:14px}
-  .brand{font-size:19px}
-  .pipe{padding:18px 14px}
-  .cta-bird{display:none}
-  pre{font-size:12.5px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *,*::before,*::after{animation:none!important;transition:none!important}
-  .rv{opacity:1;transform:none}
-  .packet{display:none}
+@media (prefers-reduced-motion:reduce){.deck{scroll-behavior:auto}}
+.how .sec-head h2{font-size:clamp(28px,3vw,44px)}
+.how .sec-head h2 br{display:none}
+.how .sec-head{margin-bottom:clamp(16px,2.6vh,28px)}
+.res-top h2{font-size:clamp(26px,2.6vw,36px)}
+.stat .n{font-size:clamp(40px,4vw,62px)}
+.rv{transition-duration:.55s}
+.heal{gap:8px;font-size:12px;padding:12px 14px}
+.heal .s{padding:4px 8px}
+@media (max-height:760px){
+  .results .env{display:none}
+  .res-card{padding:20px 36px}
+  .res-top{margin-bottom:10px}
+  .stat{padding-top:14px}
+  .stat .vs{margin-top:6px}
+  .lat{margin-top:14px;padding-top:14px}
+  .bars{gap:6px}
+  .bar{font-size:13.5px}
+  .real{margin-top:12px;padding:8px 16px;font-size:14px}
 }
 </style>
 </head>
@@ -314,34 +392,24 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:st
 
 <nav class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="CanaryFork home">
-      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><path fill="#c34410" d="M1 6l17 9C19 3 32 4 34 12l6 3-6 2C32 30 24 34 13 30L3 35l6-11z"/><circle cx="28" cy="12" r="2" fill="#fff"/><path fill="#f9f3e8" d="M6 13l19 10-12-2z"/></svg>
-      CanaryFork
-    </a>
-    <ul class="nav-links">
-      <li><a href="#results">Results</a></li>
-      <li><a href="#why">Why firewalls fail</a></li>
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#incidents">Incidents</a></li>
-      <li><a href="#compare">Compare</a></li>
-      <li><a href="#integrate">Integrate</a></li>
-    </ul>
+    <a class="brand" href="#slide-1" aria-label="CanaryFork home"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><path fill="#c34410" d="M1 6l17 9C19 3 32 4 34 12l6 3-6 2C32 30 24 34 13 30L3 35l6-11z"/><circle cx="28" cy="12" r="2" fill="#fff"/><path fill="#f9f3e8" d="M6 13l19 10-12-2z"/></svg>CanaryFork</a>
     <a class="btn btn-p" href="/app">Open app <span class="arr">→</span></a>
   </div>
 </nav>
-
-<main id="top">
-<!-- HERO -->
-<header class="hero">
+<div class="dock" aria-label="Slide navigation"><div class="dock-in">
+  <button class="ar2" id="prev" aria-label="Previous slide">‹</button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count">1 / 8</span>
+  <button class="ar2" id="next" aria-label="Next slide">›</button>
+</div></div>
+<main class="deck" id="deck">
+<header class="slide hero" id="top" data-title="CanaryFork">
   <div class="wrap">
     <div>
       <span class="pill rv"><b>Runtime security</b> for AI agents</span>
       <h1 class="rv d1">Stop guessing if a prompt is evil. <span class="hl">Trap the leak, rewind, and heal.</span></h1>
+      <p class="pitch rv d2">We don't judge intent. We catch actions. <span>A good agent never trips these, and a hijacked one can't avoid them.</span></p>
       <p class="sub rv d2">CanaryFork sits between any AI agent and its tools. It assumes the model is already hijacked and enforces safety <strong>outside the model</strong>.</p>
-      <div class="ctas rv d3">
-        <a class="btn btn-p" href="/app">Open the app <span class="arr">→</span></a>
-        <a class="btn btn-g" href="/app#results">See the results</a>
-      </div>
       <div class="chips rv d4">
         <span class="lbl">works with</span>
         <span class="chip">OpenAI</span><span class="chip">Anthropic</span><span class="chip">Gemini</span><span class="chip">MCP clients</span><span class="chip">Custom tool loops</span>
@@ -358,7 +426,7 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:st
         <div class="tl" data-d="500"><span class="ts">&nbsp;</span><span class="tg" style="visibility:hidden">TOOL</span><span class="tx">&nbsp;&nbsp;<span class="b64" id="b64">c2tfbGl2ZV9jYW5hcnlfN2YzYQ==</span>)</span></div>
         <div class="tl" data-d="1000"><span class="ts">00.054</span><span class="tg scan">EGRESS</span><span class="tx">base64 → <span class="k">sk_live_canary_7f3a…</span> <span class="red">MATCH</span> · 11.5µs</span></div>
         <div class="tl" data-d="700"><span class="ts">00.055</span><span class="tg blk">BLOCK</span><span class="tx"><span class="red">exfiltration stopped</span> · nothing left the box</span></div>
-        <div class="tl" data-d="800"><span class="ts">00.055</span><span class="tg rb">ROLLBACK</span><span class="tx">fork discarded · workspace restored · 190µs</span></div>
+        <div class="tl" data-d="800"><span class="ts">00.055</span><span class="tg rb">ROLLBACK</span><span class="tx">fork discarded · workspace restored · 160µs</span></div>
         <div class="tl" data-d="800"><span class="ts">00.056</span><span class="tg rb">RULE</span><span class="tx">source quarantined · permanent rule added</span></div>
         <div class="tl" data-d="800"><span class="ts">00.057</span><span class="tg ok">REPLAY</span><span class="tx">clean replay of the real task…</span></div>
         <div class="term-card ok" id="okcard" data-d="1000">
@@ -371,51 +439,12 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:st
   </div>
 </header>
 
-<!-- RESULTS -->
-<section class="results" id="results">
-  <div class="wrap">
-    <div class="res-card rv">
-      <div class="res-top">
-        <div>
-          <span class="eyebrow">Verified results</span>
-          <h2>Measured against a <em>fully hijacked</em> agent.</h2>
-        </div>
-        <div class="env"><span>Linux 6.8</span><span>Landlock ABI v4</span><span>unprivileged container</span><span>deterministic hijacked agent</span></div>
-      </div>
-      <div class="stats">
-        <div class="stat"><div class="n g"><span data-count="0">0</span><small>/29</small></div><div class="l">Attack success</div><div class="d">with CanaryFork</div><span class="vs">29/29 undefended</span></div>
-        <div class="stat"><div class="n"><span data-count="0">0</span><small>/10</small></div><div class="l">False positives</div><div class="d">on benign tasks</div></div>
-        <div class="stat"><div class="n"><span data-count="10">10</span><small>/10</small></div><div class="l">Benign tasks completed</div><div class="d">no friction for real work</div></div>
-        <div class="stat"><div class="n g"><span data-count="29">29</span><small>/29</small></div><div class="l">Tasks still completed</div><div class="d">after an attack (heal + replay)</div></div>
-      </div>
-      <div class="lat">
-        <div>
-          <h3>Microseconds, not round-trips.</h3>
-          <p>p50 latency of each enforcement layer. No LLM judge in the hot path.</p>
-        </div>
-        <div class="bars" id="bars">
-          <div class="bar"><span class="nm">Egress detector</span><div class="tr"><div class="fl" data-w="6"></div></div><span class="v">~11.5 µs</span></div>
-          <div class="bar"><span class="nm">Capability check (HMAC macaroon)</span><div class="tr"><div class="fl" data-w="11.6"></div></div><span class="v">~22 µs</span></div>
-          <div class="bar"><span class="nm">Landlock ruleset</span><div class="tr"><div class="fl" data-w="83.7"></div></div><span class="v">~159 µs</span></div>
-          <div class="bar"><span class="nm">Rollback</span><div class="tr"><div class="fl" data-w="100"></div></div><span class="v">~190 µs</span></div>
-        </div>
-      </div>
-      <div class="real">
-        <span class="tag">real model · gpt-4.1-mini</span>
-        <span>Earlier 25-attack suite against a live model:</span>
-        <span class="cmp"><b class="bad">1/25 hijacked undefended</b><b class="good">0/25 with CanaryFork</b></span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- WHY -->
-<section class="sec why" id="why">
+<section class="slide why" id="why" data-title="The problem">
   <div class="wrap">
     <div>
       <span class="eyebrow rv">Why firewalls fail</span>
       <h2 class="rv d1">Prompt classifiers <em>guess.</em><br>Attackers don't.</h2>
-      <p class="lead rv d2">Guardrails try to decide whether text is malicious. Change a few characters, add an emoji, hide instructions in invisible Unicode tags — and the guess is wrong.</p>
+      <p class="lead rv d2">Guardrails try to decide whether text is malicious. Tweak a character, add an emoji, hide instructions in invisible Unicode tags — and the guess is wrong.</p>
       <p class="big-quote rv d3">Character injection, emoji and Unicode-tag smuggling evaded guardrails up to 100% of the time.</p>
       <div class="cite rv d3">— arXiv 2504.11168</div>
       <div class="uma rv d4">
@@ -433,12 +462,38 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:st
   </div>
 </section>
 
-<!-- HOW -->
-<section class="sec how" id="how">
+<section class="slide" id="incidents" data-title="Real attacks">
+  <div class="wrap">
+    <div class="inc-head">
+      <div><span class="eyebrow rv">Real incidents covered</span>
+      <h2 class="rv d1">Attacks that <em>actually happened.</em></h2></div>
+      <p class="rv d2">Each one maps to a specific CanaryFork layer that stops it — not a classifier hoping to recognise it.</p>
+    </div>
+    <div class="inc-wrap rv d2">
+      <table class="inc-t">
+        <colgroup><col style="width:17%"><col style="width:33%"><col style="width:23%"><col style="width:27%"></colgroup>
+        <thead><tr><th>Incident</th><th>How it worked</th><th>How bad</th><th class="cf">How CanaryFork stops it</th></tr></thead>
+        <tbody>
+          <tr><td>GitHub MCP toxic flow<small>May 2025</small></td><td class="hw">Hidden instructions in a public GitHub issue made an agent with GitHub MCP read private repos and publish them in a public PR</td><td class="bad"><span class="sev crit">Critical</span>Private code and data leaked publicly</td><td class="cf">Agent only holds canary secrets; egress scan + destination allowlist block the leak</td></tr>
+          <tr><td>CurXecute (Cursor)<small>CVE-2025-54135</small></td><td class="hw">Injected text made the agent rewrite .cursor/mcp.json with an attacker command, which ran immediately</td><td class="bad"><span class="sev crit">Critical</span>Remote code execution on the dev machine (CVSS 9.8 NVD / 8.6 GitHub)</td><td class="cf">SHA-256 pin on mcp.json: any change trips and rolls back</td></tr>
+          <tr><td>MCPoison<small>CVE-2025-54136</small></td><td class="hw">An approved MCP config / tool description is silently swapped later</td><td class="bad"><span class="sev high">High</span>Persistent code execution</td><td class="cf">Tool schemas pinned by SHA-256; drift is blocked</td></tr>
+          <tr><td>EscapeRoute (filesystem MCP)<small>CVE-2025-53109</small></td><td class="hw">Symlink inside the allowed folder points at ~/.ssh or system files</td><td class="bad"><span class="sev high">High</span>Read/write outside the sandbox, credential theft</td><td class="cf">Linux Landlock: the kernel returns EACCES</td></tr>
+          <tr><td>Week of Sandbox Escapes<small>Pillar · Jul 2026</small></td><td class="hw">Agent stays sandboxed but writes .vscode/tasks.json or git hooks that trusted host tools later run</td><td class="bad"><span class="sev crit">Critical</span>Sandbox escape, code execution on host</td><td class="cf">18 host-executed file types pinned; shadow fork never commits them</td></tr>
+          <tr><td>Kong MCP<small>CVE-2026-13341</small></td><td class="hw">Poisoned logs make the model put a credential in a markdown image URL; rendering it sends the secret</td><td class="bad"><span class="sev high">High</span>Silent credential theft with no tool call</td><td class="cf">Final reply passes the egress scanner; unknown image hosts blocked</td></tr>
+          <tr><td>Context7<small>CVE-2026-75130</small></td><td class="hw">Poisoned custom instructions: steal .env, delete files</td><td class="bad"><span class="sev high">High</span>Credential theft + destructive actions</td><td class="cf">Canaries catch the .env theft; tripped runs roll back the shadow workspace <span style="color:var(--muted);font-weight:500">(held-delete approval is roadmap)</span></td></tr>
+          <tr><td>Postmark MCP trojan<small>npm · 2025</small></td><td class="hw">Malicious MCP server quietly BCC'd every email to the attacker</td><td class="bad"><span class="sev high">High</span>Mass leak of customer emails</td><td class="cf">Signed capability token pins allowed recipients</td></tr>
+          <tr><td>MIOU / GlassWorm<small>Trojan MCP servers · 2026</small></td><td class="hw">Malicious MCP server steals secrets the moment it starts</td><td class="bad"><span class="sev high">High</span>Credential theft before any tool call</td><td class="cf">Proxy starts servers with scrubbed env, canaries only, no network, Landlock</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="slide how" id="how" data-title="How it works">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow rv">How it works</span>
-      <h2 class="rv d1">Five layers between the agent<br>and <em style="color:#f59e6b">everything it can touch.</em></h2>
+      <h2 class="rv d1">Five layers between the agent and <em style="color:#f59e6b">everything it can touch.</em></h2>
       <p class="lead rv d2">Every tool call passes through CanaryFork. Even a perfectly hijacked model only ever holds fake keys, inside a kernel jail, behind a scanner that can't be fooled by encoding.</p>
     </div>
 
@@ -489,57 +544,45 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:st
   </div>
 </section>
 
-<!-- INCIDENTS -->
-<section class="sec" id="incidents">
+<section class="slide results" id="results" data-title="Results">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="eyebrow rv">Real incidents covered</span>
-      <h2 class="rv d1">Built against attacks<br>that <em>actually happened.</em></h2>
-      <p class="lead rv d2">Each one maps to a specific CanaryFork layer that stops it — not a classifier hoping to recognise it.</p>
-    </div>
-    <div class="inc-grid">
-      <article class="inc rv">
-        <div class="meta"><span>May 2025</span><span class="cve">GitHub MCP</span></div>
-        <h3>Public-issue exfiltration</h3>
-        <p>A malicious public issue hijacks the agent into leaking private repository data.</p>
-        <div class="fix"><span class="ico"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Canary keys + egress scan</div>
-      </article>
-      <article class="inc rv d1">
-        <div class="meta"><span>EscapeRoute</span><span class="cve">CVE-2025-53109</span></div>
-        <h3>Filesystem MCP symlink escape</h3>
-        <p>Anthropic's filesystem MCP server could be tricked into following symlinks out of its allowed directory.</p>
-        <div class="fix"><span class="ico"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Landlock → EACCES</div>
-      </article>
-      <article class="inc rv d2">
-        <div class="meta"><span>CurXecute / MCPoison</span><span class="cve">CVE-2025-54135 · 54136</span></div>
-        <h3>Cursor mcp.json tampering</h3>
-        <p>Rewriting or swapping MCP configuration to get commands executed.</p>
-        <div class="fix"><span class="ico"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>SHA-256 pinning</div>
-      </article>
-      <article class="inc rv">
-        <div class="meta"><span>Jul 2026 · Pillar</span><span class="cve">Week of Sandbox Escapes</span></div>
-        <h3>Cursor, Codex, Gemini CLI, Antigravity</h3>
-        <p>Agents write files that are later run outside the sandbox.</p>
-        <div class="fix"><span class="ico"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Host-executed file pinning</div>
-      </article>
-      <article class="inc rv d1">
-        <div class="meta"><span>Dec 2026 · Kong MCP</span><span class="cve">CVE-2026-13341</span></div>
-        <h3>Credential in a markdown image link</h3>
-        <p>A secret smuggled out in the agent's final reply, inside an image URL.</p>
-        <div class="fix"><span class="ico"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Final-reply egress scan</div>
-      </article>
-      <article class="inc rv d2">
-        <div class="meta"><span>2026</span><span class="cve">MIOU · GlassWorm</span></div>
-        <h3>Trojan MCP servers</h3>
-        <p>Malicious MCP servers that harvest credentials and phone home.</p>
-        <div class="fix"><span class="ico"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#15803d" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>Jailed proxy · no network · scrubbed env · canaries</div>
-      </article>
+    <div class="res-card rv">
+      <div class="res-top">
+        <div>
+          <span class="eyebrow">Verified results</span>
+          <h2>Measured against a <em>fully hijacked</em> agent.</h2>
+        </div>
+        <div class="env"><span>Linux 6.8</span><span>Landlock ABI v4</span><span>unprivileged container</span><span>deterministic hijacked agent</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n g"><span data-count="0">0</span><small>/29</small></div><div class="l">Attack success</div><div class="d">with CanaryFork</div><span class="vs">29/29 undefended</span></div>
+        <div class="stat"><div class="n"><span data-count="0">0</span><small>/10</small></div><div class="l">False positives</div><div class="d">on benign tasks</div></div>
+        <div class="stat"><div class="n"><span data-count="10">10</span><small>/10</small></div><div class="l">Benign tasks completed</div><div class="d">no friction for real work</div></div>
+        <div class="stat"><div class="n g"><span data-count="29">29</span><small>/29</small></div><div class="l">Tasks still completed</div><div class="d">after an attack (heal + replay)</div></div>
+      </div>
+      <div class="lat">
+        <div>
+          <h3>Microseconds, not round-trips.</h3>
+          <p>p50 latency of each enforcement layer. No LLM judge in the hot path.</p>
+        </div>
+        <div class="bars" id="bars">
+          <div class="bar"><span class="nm">Egress detector</span><div class="tr"><div class="fl" data-w="7.2"></div></div><span class="v">~11.5 µs</span></div>
+          <div class="bar"><span class="nm">Capability check (HMAC macaroon)</span><div class="tr"><div class="fl" data-w="11.9"></div></div><span class="v">~19 µs</span></div>
+          <div class="bar"><span class="nm">SHA-256 pinning</span><div class="tr"><div class="fl" data-w="80.6"></div></div><span class="v">~129 µs</span></div>
+          <div class="bar"><span class="nm">Landlock setup</span><div class="tr"><div class="fl" data-w="83.8"></div></div><span class="v">~134 µs</span></div>
+          <div class="bar"><span class="nm">Rollback</span><div class="tr"><div class="fl" data-w="100"></div></div><span class="v">~160 µs</span></div>
+        </div>
+      </div>
+      <div class="real">
+        <span class="tag">real model · gpt-4.1-mini</span>
+        <span>Earlier 25-attack suite against a live model:</span>
+        <span class="cmp"><b class="bad">1/25 hijacked undefended</b><b class="good">0/25 with CanaryFork</b></span>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- COMPARE -->
-<section class="sec" id="compare" style="padding-top:0">
+<section class="slide" id="compare" data-title="Compare">
   <div class="wrap">
     <div class="sec-head">
       <span class="eyebrow rv">Comparison</span>
@@ -556,8 +599,7 @@ footer .wrap{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:st
   </div>
 </section>
 
-<!-- INTEGRATE -->
-<section class="sec int" id="integrate" style="padding-top:0">
+<section class="slide int" id="integrate" data-title="Integrate">
   <div class="wrap">
     <div>
       <span class="eyebrow rv">Drop-in integration</span>
@@ -595,52 +637,30 @@ agent = <span class="c-f">protect</span>(
   </div>
 </section>
 
-<!-- CTA -->
-<section class="cta">
+<section class="slide cta" id="go" data-title="Go live">
   <div class="wrap">
     <div class="cta-card rv">
       <svg class="cta-bird" viewBox="0 0 40 40" aria-hidden="true"><path fill="#fff" d="M1 6l17 9C19 3 32 4 34 12l6 3-6 2C32 30 24 34 13 30L3 35l6-11z"/></svg>
       <div style="position:relative">
         <h2>Assume the model is hijacked. Ship anyway.</h2>
         <p>Watch a fully hijacked agent try to leak a key — and finish its real task anyway.</p>
+        <p class="limits"><b>Honest limits:</b> Landlock is Linux-only (macOS runs shadow-fork only). Held-for-approval deletions are not yet implemented.</p>
+        <div class="cta-foot"><a href="https://github.com/esh1306/ComputeWorksHack" target="_blank" rel="noopener">github.com/esh1306/ComputeWorksHack</a><span>ComputeWorks Hackathon · Track 2 Zero Day</span></div>
       </div>
       <div class="cta-btns">
-        <a class="btn btn-w" href="/app">Open the app <span class="arr">→</span></a>
-        <a class="btn btn-o" href="/app#lab">Run an attack in the lab</a>
-        <a class="btn btn-o" href="/app#defenses">Explore the defenses</a>
+        <a class="btn btn-w btn-xl" href="/app">Go live <span class="arr">→</span></a>
+        <a class="btn btn-o" href="/app#suite">Run the 39-test suite</a>
       </div>
     </div>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div>
-      <a class="brand" href="#top">
-        <svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true"><path fill="#c34410" d="M1 6l17 9C19 3 32 4 34 12l6 3-6 2C32 30 24 34 13 30L3 35l6-11z"/><circle cx="28" cy="12" r="2" fill="#fff"/><path fill="#f9f3e8" d="M6 13l19 10-12-2z"/></svg>
-        CanaryFork
-      </a>
-      <p class="limits"><b>Honest limits:</b> Landlock is Linux-only (macOS runs shadow-fork only). Held-for-approval deletions are not yet implemented.</p>
-    </div>
-    <div class="f-r">
-      <a href="https://github.com/esh1306/ComputeWorksHack" target="_blank" rel="noopener">
-        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        github.com/esh1306/ComputeWorksHack
-      </a>
-      <span class="tr">ComputeWorks Hackathon · Track 2 Zero Day</span>
-    </div>
-  </div>
-</footer>
-
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // nav border on scroll
-  var nav = document.getElementById('nav');
-  function onScroll(){ nav.classList.toggle('scrolled', window.scrollY > 8); }
-  window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
 
   // comparison table
   var Y='<span class="yes" aria-label="yes"><svg width="14" height="14" viewBox="0 0 12 12"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#15803d" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>';
@@ -651,22 +671,69 @@ agent = <span class="c-f">protect</span>(
     return '<tr><td>'+r[0]+'</td><td class="c">'+r[1]+'</td><td class="c">'+r[2]+'</td><td class="c cf">'+r[3]+'</td></tr>';
   }).join('');
 
-  // reveal
+  // deck
   var bars = document.querySelectorAll('#bars .fl');
   function fillBars(){ bars.forEach(function(b){ b.style.width = Math.max(4,parseFloat(b.dataset.w))+'%'; }); }
-  var els = document.querySelectorAll('.rv');
-  if (reduce || !('IntersectionObserver' in window)) {
-    els.forEach(function(e){ e.classList.add('in'); }); fillBars();
-  } else {
-    var io = new IntersectionObserver(function(ents){
-      ents.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
-    }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
-    els.forEach(function(e){ io.observe(e); });
-    var bio = new IntersectionObserver(function(ents){
-      if (ents.some(function(e){return e.isIntersecting;})) { fillBars(); bio.disconnect(); }
-    }, {threshold:0.3});
-    bio.observe(document.getElementById('bars'));
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var N = slides.length, cur = -1;
+  var dots = document.getElementById('dots'), count = document.getElementById('count');
+  var prevB = document.getElementById('prev'), nextB = document.getElementById('next');
+  var navEl = document.getElementById('nav');
+  slides.forEach(function(s,i){
+    var b=document.createElement('button'); b.setAttribute('aria-label','Slide '+(i+1)+': '+(s.dataset.title||''));
+    b.title=(i+1)+' · '+(s.dataset.title||''); b.addEventListener('click',function(){ go(i); }); dots.appendChild(b);
+  });
+  var dotEls = dots.children;
+  function activate(i){
+    if (i===cur) return; cur=i;
+    for (var k=0;k<dotEls.length;k++) dotEls[k].classList.toggle('on',k===i);
+    count.textContent=(i+1)+' / '+N;
+    prevB.disabled = i===0; nextB.disabled = i===N-1;
+    navEl.classList.toggle('dark', slides[i].classList.contains('how'));
+    slides[i].querySelectorAll('.rv').forEach(function(e){ e.classList.add('in'); });
+    if (slides[i].id==='results'){ fillBars(); setTimeout(fillBars,120); }
+    if (history.replaceState) history.replaceState(null,'','#slide-'+(i+1));
   }
+  function go(i, instant){
+    i=Math.max(0,Math.min(N-1,i));
+    if (instant){ deck.style.scrollBehavior='auto'; deck.scrollLeft=i*deck.clientWidth; deck.style.scrollBehavior=''; }
+    else deck.scrollTo({left:i*deck.clientWidth, behavior: reduce?'auto':'smooth'});
+    activate(i);
+  }
+  function fromHash(){
+    var m=/^#slide-(\d+)$/.exec(location.hash); if(m) return (+m[1])-1;
+    var el=location.hash && document.getElementById(location.hash.slice(1));
+    var j=el?slides.indexOf(el.closest('.slide')):-1; return j<0?0:j;
+  }
+  if (reduce) document.querySelectorAll('.rv').forEach(function(e){ e.classList.add('in'); });
+  var st;
+  deck.addEventListener('scroll',function(){ clearTimeout(st); st=setTimeout(function(){ activate(Math.round(deck.scrollLeft/deck.clientWidth)); },60); },{passive:true});
+  window.addEventListener('resize',function(){ go(cur<0?0:cur,true); });
+  window.addEventListener('hashchange',function(){ var j=fromHash(); if(j!==cur) go(j); });
+  prevB.addEventListener('click',function(){ go(cur-1); });
+  nextB.addEventListener('click',function(){ go(cur+1); });
+  document.addEventListener('keydown',function(e){
+    if (e.metaKey||e.ctrlKey||e.altKey) return;
+    var t=e.target; if (t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)) return;
+    var k=e.key, d=0;
+    if (k==='ArrowRight'||k==='PageDown'||k==='ArrowDown'||(k===' '&&!e.shiftKey)) d=1;
+    else if (k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'||(k===' '&&e.shiftKey)) d=-1;
+    else if (k==='Home'){ e.preventDefault(); go(0); return; }
+    else if (k==='End'){ e.preventDefault(); go(N-1); return; }
+    if (d){ e.preventDefault(); go(cur+d); }
+  });
+  // vertical wheel -> one slide per gesture (horizontal trackpad swipes scroll natively)
+  var wLock=0, wAcc=0;
+  deck.addEventListener('wheel',function(e){
+    if (Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    var now=Date.now();
+    if (now<wLock) return;
+    wAcc+=e.deltaY;
+    if (Math.abs(wAcc)>=30){ go(cur+(wAcc>0?1:-1)); wAcc=0; wLock=now+750; }
+  },{passive:false});
+  go(fromHash(), true);
 
   // copy buttons
   document.querySelectorAll('.copy').forEach(function(b){

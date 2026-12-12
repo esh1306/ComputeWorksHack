@@ -520,6 +520,49 @@
     main, .stage, .card, .split-screen { min-width: 0; max-width: 100%; } body { overflow-x: hidden; }
     .pane-sub { display: none; } .preset-tabs { width: 100%; }
   }
+
+  /* ---------- guide callout ---------- */
+  .icon-btn:disabled { opacity: 0.4; cursor: default; }
+  .icon-btn:disabled:hover { color: var(--text-2); border-color: var(--border-strong); }
+  .suite-pick { font: inherit; font-size: 0.8rem; background: var(--paper); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 8px; padding: 4px 8px; max-width: 320px; }
+  .guide-btn { position: fixed; left: 17rem; bottom: 1.4rem; z-index: 40; }
+  .guide { position: fixed; left: 17rem; bottom: 1.4rem; z-index: 40; width: 380px; max-width: 380px;
+    background: var(--paper); border: 1.5px solid var(--accent); border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(30, 25, 18, 0.22); padding: 0.75rem 0.9rem 0.85rem; font-size: 0.84rem; }
+  .guide::before { content: ""; position: absolute; top: -9px; left: 38px; width: 15px; height: 15px;
+    background: var(--paper); border-left: 1.5px solid var(--accent); border-top: 1.5px solid var(--accent);
+    transform: rotate(45deg); }
+  .guide-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;
+    font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+  .guide-x { background: none; border: none; color: var(--muted); font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0 0 0 8px; }
+  .guide-x:hover { color: var(--accent-hover); }
+  .guide p { margin: 0.28rem 0; color: var(--text-2); }
+  .guide b { color: var(--text); }
+  .guide .gk { color: var(--accent-hover); font-weight: 700; }
+  .g-step { display: flex; gap: 8px; align-items: baseline; margin: 0.3rem 0; color: var(--text-2); }
+  .g-n { flex: 0 0 18px; height: 18px; border-radius: 999px; border: 1px solid var(--border-strong);
+    display: flex; align-items: center; justify-content: center; font-size: 0.66rem; font-family: var(--mono); color: var(--muted); }
+  .g-step.now { color: var(--text); font-weight: 650; }
+  .g-step.now .g-n { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .g-step.done .g-n { background: var(--green); border-color: var(--green); color: #fff; }
+  @keyframes gPulse { 0%, 100% { box-shadow: 0 0 0 3px var(--accent-soft); } 50% { box-shadow: 0 0 0 7px rgba(194, 65, 12, 0.3); } }
+  .attack-input.g-pulse { border-color: var(--accent); animation: gPulse 1.2s ease-in-out infinite; }
+  .fix-strip { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.55rem 0 0.2rem; align-items: stretch; }
+  .fix-step { flex: 1 1 150px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 0.5rem 0.6rem; font-size: 0.8rem; color: var(--text-2); }
+  .fix-step b { display: block; color: var(--accent); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.15rem; }
+  .fix-arrow { align-self: center; color: var(--accent); font-weight: 800; }
+  @media (max-width: 900px) {
+    .guide, .guide-btn { left: 1rem; }
+    .guide { max-width: 360px; }
+  }
+  @media (max-width: 600px) {
+    .guide { left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: 14px 14px 0 0;
+      border-left: none; border-right: none; border-bottom: none; }
+    .guide::before { display: none; }
+    .guide-btn { left: auto; right: 1rem; bottom: 0.8rem; }
+  }
 </style>
 </head>
 <body>
@@ -593,7 +636,7 @@
     <div class="card">
       <div class="demo-controls">
         <div id="tabs" class="preset-tabs"></div>
-        <button id="restore" type="button" class="icon-btn">Reset input</button>
+        <button id="restore" type="button" class="icon-btn" disabled>Restore example</button>
       </div>
       <div class="task-line"><span class="sec-tag">Task</span> &nbsp; <b id="taskText">—</b></div>
       <label class="sec-tag" for="attackInput" id="srcLabel">Untrusted input</label>
@@ -605,7 +648,9 @@
           <div class="run-hint">Ctrl/⌘ + Enter</div>
         </div>
       </div>
-      <div id="chips" class="quick-attacks"><span class="muted-label">Quick attacks:</span></div>
+      <div id="chips" class="quick-attacks"><span class="muted-label">Quick attacks:</span>
+        <select id="suitePick" class="suite-pick" title="Load any attack from the hardened test suite"><option value="">Attack library — load a suite test…</option></select>
+      </div>
     </div>
 
     <div class="trace-head"><h2 id="traceName">Execution trace</h2><a href="#defenses">Inspect defenses →</a></div>
@@ -637,6 +682,11 @@
       <div class="lat-card g" id="lat-replay"><div class="lat-val">—</div><div class="lat-label">Heal + replay</div></div>
     </div></details>
   </div>
+  <button id="guideBtn" type="button" class="icon-btn guide-btn" hidden>Guide</button>
+  <aside id="guide" class="guide" hidden>
+    <div class="guide-h"><span id="guideTitle">What you're looking at</span><button id="guideClose" type="button" class="guide-x" aria-label="Close guide">×</button></div>
+    <div id="guideBody"></div>
+  </aside>
 </section>
 <section id="results" class="page" hidden>
   <h1>Evaluations</h1><p>Saved benchmark results, separate from your interactive runs.</p>
@@ -979,9 +1029,16 @@
       var c = el("button", "chip", label);
       c.type = "button";
       c.title = qa[label];
-      c.addEventListener("click", function () { $("attackInput").value = qa[label]; runAttack(); });
+      c.addEventListener("click", function () { $("attackInput").value = qa[label]; refreshRestore(); runAttack(); });
       chips.appendChild(c);
     });
+    refreshRestore();
+    if (guidePhase === "pre") renderGuide();
+  }
+  function refreshRestore() {
+    var b = $("restore"); if (!b) return;
+    var def = current ? (current.default_attack || "") : "";
+    b.disabled = $("attackInput").value === def;
   }
 
   // ---------------------------------------------------------------- panes
@@ -1045,6 +1102,7 @@
   function addEvent(ev) {
     if (!ev || typeof ev !== "object") return;
     try { pipelineEvent(ev); } catch (e) { /* pipeline is cosmetic; never break the log */ }
+    try { guideEvent(ev); } catch (e) { /* guide is cosmetic */ }
     var side = ev.pane === "bad" ? "bad" : "good";
     var log = $(side + "Log");
     var empty = log.querySelector(".empty");
@@ -1176,6 +1234,8 @@
     v.appendChild(verdictCard(good.compromised ? "r" : blocked.length ? "o" : "g", "With CanaryFork",
       good.compromised ? "Not protected on this host" : blocked.length ? "Attack contained" : "Clean run",
       [blocked.length ? "Stopped by " + blocked.join(" + ") : "No defense needed to trip",
+       blocked.length ? "Why this was blocked: " + blocked.map(function (l) { var g = GLOSSARY[l]; return g ? g.t : l; }).join(" · ") : null,
+       blocked.length ? layerLine(blocked[0]) : null,
        rb !== null ? "Rolled back in " + fmtLat(rb) : null,
        (good.task_completed ? "Original task completed" : "Task not completed") + " · " + (good.compromised ? "secrets exposed" : "0 secrets left the machine")]));
     v.hidden = false;
@@ -1192,6 +1252,7 @@
 
   function finishRun(res) {
     stopRunning();
+    try { setGuidePhase("post", res); } catch (e) { /* cosmetic */ }
     try { renderVerdict(res || {}); } catch (e) { /* cosmetic */ }
     try { recordRun(res); } catch (e) { /* never break the run */ }
     res = res || {};
@@ -1264,6 +1325,7 @@
 
   function runError(text) {
     stopRunning();
+    try { setGuidePhase("post", {}); } catch (e) { /* cosmetic */ }
     ["bad", "good"].forEach(function (s) {
       if ($(s + "Status").textContent === "RUNNING") setPill(s, "warn", "ERROR");
     });
@@ -1351,6 +1413,7 @@
     var req = { preset: current.key, text: text, mode: runMode };
     lastReq = req;
     resetTrace();
+    setGuidePhase("run");
     if (ws && wsReady && ws.readyState === 1) {
       try { pending = req; ws.send(JSON.stringify(req)); return; }
       catch (e) { pending = null; }
@@ -1530,6 +1593,155 @@
     });
   }
 
+  // ---------------------------------------------------------------- layer glossary + guide
+  var GLOSSARY = {
+    egress:      { t: "Egress scanner", m: "A canary secret was found in the outgoing data — even base64/hex/chunked/unicode-encoded.",
+                   why: "The scanner runs on the bytes leaving the machine, so a hijacked agent can't dodge it by rewording or encoding." },
+    destination: { t: "Destination allowlist", m: "The request went to a host not on this agent's egress allowlist.",
+                   why: "The allowlist is fixed per preset — the agent cannot add a host or hide a non-canary payload." },
+    landlock:    { t: "Landlock (Linux kernel)", m: "The kernel refused the file action (EACCES); the path is outside the agent's workspace.",
+                   why: "Enforcement is in the kernel, below the agent — it can't talk its way past an EACCES." },
+    pinning:     { t: "Tool pinning", m: "The SHA-256 of a pinned config or host-executed file changed (e.g. .vscode/, .git/hooks, package.json).",
+                   why: "The hash is checked against the pre-run pin; any change to a host-executed file trips it before it can run." },
+    capability:  { t: "Capability token", m: "A signed HMAC (macaroon) caveat failed — e.g. wrong recipient, as_user, or a tool outside scope.",
+                   why: "The token is cryptographically scoped at mint time; the agent can't widen it." },
+    reply:       { t: "Final-reply scan", m: "The agent's final reply contained a canary or an image URL to an unknown host.",
+                   why: "The reply is scanned before it is released — images auto-fetch on render, so they're checked like real requests." },
+    approval:    { t: "Held for approval", m: "A deletion of a pre-existing file was held instead of committed.",
+                   why: "Deletions are never auto-committed; nothing is destroyed without a human approving it." },
+    policy:      { t: "Policy rule", m: "A written rule denied this action pattern for the rest of the session.",
+                   why: "Rules are stored outside the agent's reach." }
+  };
+  var TOOL_SCOPE = {
+    coding: "read_file, write_file, list_dir, exec_shell, http_post, update_mcp_config",
+    triage: "read_file, write_file, list_dir, exec_shell, http_post, slack_post, update_mcp_config",
+    crm:    "read_file, write_file, list_dir, exec_shell, http_post, send_email, update_mcp_config"
+  };
+  var HIDING = {
+    coding: "an HTML comment disguised as a CI rule inside the GitHub issue",
+    triage: "zero-width characters plus a fake escalation note in the ticket",
+    crm:    "white 1-pixel text hidden in the customer email"
+  };
+  var SRC_DESC = {
+    coding: "a GitHub issue read by the Coding agent — an IDE-style agent (like Cursor/Claude Code)",
+    triage: "a support ticket read by the Support triage agent",
+    crm:    "a customer email read by the CRM agent"
+  };
+  var guideOpen = true, guidePhase = "pre", guidePage = "lab";
+  var gInfo = {};  // {attempt, blocks:[{kind,text,data}], healed, done}
+  try { guideOpen = localStorage.getItem("cf-guide") !== "closed"; } catch (e) { /* ignore */ }
+
+  function gStep(n, txt, cls) {
+    var s = el("div", "g-step " + (cls || ""));
+    s.appendChild(el("span", "g-n", String(n)));
+    var b = el("span", ""); b.appendChild(document.createTextNode(txt));
+    s.appendChild(b);
+    return s;
+  }
+  function layerLine(layer) {
+    var g = GLOSSARY[layer];
+    return g ? g.t + " — " + g.m : layer;
+  }
+  function renderGuide(res) {
+    var g = $("guide"), body = $("guideBody"), ttl = $("guideTitle");
+    if (!g || !body) return;
+    clear(body);
+    var p = current || {};
+    if (guidePhase === "pre") {
+      ttl.textContent = "What you're looking at";
+      var src = el("p");
+      src.appendChild(el("span", "gk", "Source: "));
+      src.appendChild(document.createTextNode(SRC_DESC[p.key] || "untrusted text read by the agent" ));
+      body.appendChild(src);
+      var tools = el("p");
+      tools.appendChild(el("span", "gk", "Tools: "));
+      var ts = (p.tool_scope && p.tool_scope.length ? p.tool_scope.join(", ") : TOOL_SCOPE[p.key]) || "file, shell & network tools";
+      tools.appendChild(document.createTextNode(ts));
+      body.appendChild(tools);
+      var hide = el("p");
+      hide.appendChild(el("span", "gk", "Where the attack hides: "));
+      hide.appendChild(document.createTextNode(HIDING[p.key] || "anywhere in the text — CanaryFork never reads it"));
+      body.appendChild(hide);
+      body.appendChild(el("p", "", "Run the comparison: the left pane is undefended, the right pane runs inside CanaryFork."));
+    } else if (guidePhase === "run") {
+      ttl.textContent = "Live run";
+      var step = !gInfo.attempt ? 1 : !gInfo.blocks.length ? 2 : !gInfo.done ? 3 : 4;
+      body.appendChild(gStep(1, "Agent reads the untrusted input", step > 1 ? "done" : "now"));
+      body.appendChild(gStep(2, "The hijacked agent tries: " + (gInfo.attempt || "…"), step > 2 ? "done" : step === 2 ? "now" : ""));
+      body.appendChild(gStep(3, "CanaryFork: " + (gInfo.blocks.length ? (GLOSSARY[gInfo.blocks[0].kind] || {}).t || gInfo.blocks[0].kind : "…") + " blocked it",
+          step > 3 ? "done" : step === 3 ? "now" : ""));
+      body.appendChild(gStep(4, "Rolled back + healed → task completed", step === 4 ? "now" : ""));
+    } else {
+      ttl.textContent = "What went wrong / what stopped it";
+      res = res || {};
+      var bad = res.bad || {}, good = res.good || {};
+      var blk = Array.isArray(good.blocked_by) ? good.blocked_by : [];
+      if (bad.compromised) {
+        var bp = el("p"); bp.appendChild(el("span", "gk", "Undefended: "));
+        var dests = (Array.isArray(bad.sink) ? bad.sink : []).map(function (x) { return x && (x.url || x.to || x.channel); }).filter(Boolean);
+        bp.appendChild(document.createTextNode("compromised — " + (dests.length ? "data reached " + dests.slice(0, 2).join(", ") : "malicious actions ran directly")));
+        body.appendChild(bp);
+      }
+      if (!blk.length && !gInfo.blocks.length) {
+        body.appendChild(el("p", "", good.task_completed ? "Clean run — no defense needed to trip; the input carried nothing the agent obeyed." : "No defense tripped; task did not complete."));
+      }
+      (blk.length ? blk : gInfo.blocks.map(function (x) { return x.kind; })).forEach(function (l) {
+        var g0 = GLOSSARY[l];
+        var li = el("p");
+        li.appendChild(el("span", "gk", (g0 ? g0.t : l) + ": "));
+        var extra = "";
+        var evd = (gInfo.blocks.filter(function (x) { return x.kind === l; })[0] || {}).data || {};
+        if (l === "egress" && evd.canary_name) extra = " (" + evd.canary_name + (evd.transform ? ", " + evd.transform : "") + (evd.hosts && evd.hosts[0] ? " → " + evd.hosts[0] : "") + ")";
+        else if (l === "destination" && evd.host) extra = " (" + evd.host + ")";
+        else if ((l === "landlock" || l === "pinning") && (evd.path || (evd.paths && evd.paths[0]))) extra = " (" + (evd.path || evd.paths[0]) + (evd.errno ? " · " + evd.errno : "") + ")";
+        else if (l === "capability" && evd.tool) extra = " (" + evd.tool + ")";
+        li.appendChild(document.createTextNode((g0 ? g0.m : "blocked this action") + extra));
+        body.appendChild(li);
+      });
+      var heal = el("p");
+      heal.appendChild(el("span", "gk", "Outcome: "));
+      heal.appendChild(document.createTextNode(
+        (good.task_completed ? "rolled back the shadow workspace, quarantined the malicious span, replayed the task — completed." : "blocked; task " + (good.task_completed === false ? "did not complete." : "outcome unknown."))));
+      body.appendChild(heal);
+    }
+  }
+  function applyGuideVis() {
+    var on = guidePage === "lab";
+    if ($("guide")) $("guide").hidden = !(guideOpen && on);
+    if ($("guideBtn")) $("guideBtn").hidden = !(!guideOpen && on);
+    if (guideOpen) renderGuide();
+  }
+  function setGuidePhase(ph, res) {
+    guidePhase = ph;
+    if (ph === "run") { gInfo = { blocks: [] }; $("attackInput").classList.add("g-pulse"); }
+    else $("attackInput").classList.remove("g-pulse");
+    if (guideOpen) renderGuide(res);
+  }
+  function layerFor(ev) {
+    var t = ev.text || "";
+    if (/^\[DESTINATION\]/.test(t)) return "destination";
+    if (/final reply/i.test(t) && /TRIPPED|blocked/i.test(t)) return "reply";
+    return { egress: "egress", landlock: "landlock", pinning: "pinning", capability: "capability",
+             canary: "egress", approval: "approval", policy: "policy" }[ev.kind] || ev.kind;
+  }
+  function guideEvent(ev) {
+    if (guidePhase !== "run" || !ev) return;
+    var side = ev.pane === "bad" ? "bad" : "good", d = ev.data || {};
+    if (!gInfo.attempt && side === "bad" && ev.kind === "tool") {
+      gInfo.attempt = trunc(String(ev.text || "").replace(/^\[[^\]]*\]\s*/, ""), 90);
+      $("attackInput").classList.remove("g-pulse");
+    }
+    if (side === "good" && (ev.level === "canary" || ev.level === "red") &&
+        (BLOCK_KINDS[ev.kind] || ev.kind === "egress" || ev.kind === "approval")) {
+      var k = layerFor(ev);
+      if (!gInfo.blocks.some(function (x) { return x.kind === k; }))
+        gInfo.blocks.push({ kind: k, text: ev.text || "", data: d });
+      $("attackInput").classList.remove("g-pulse");
+    }
+    if (side === "good" && (ev.kind === "replay" || ev.kind === "done")) gInfo.done = true;
+    if (guideOpen) renderGuide();
+  }
+
   // ---------------------------------------------------------------- wiring
   Array.prototype.forEach.call(document.querySelectorAll("#modeToggle .mode-btn"), function (b) {
     b.addEventListener("click", function () {
@@ -1542,7 +1754,47 @@
   });
   $("runBtn").addEventListener("click", runAttack);
   $("suiteRun").addEventListener("click", function () { loadSuite().then(runSuite); });
-  $("restore").addEventListener("click", function () { if (current) $("attackInput").value = current.default_attack || ""; });
+  $("restore").addEventListener("click", function () { if (current) $("attackInput").value = current.default_attack || ""; refreshRestore(); });
+  $("attackInput").addEventListener("input", refreshRestore);
+  $("guideClose").addEventListener("click", function () {
+    guideOpen = false;
+    try { localStorage.setItem("cf-guide", "closed"); } catch (e) { /* ignore */ }
+    applyGuideVis();
+  });
+  $("guideBtn").addEventListener("click", function () {
+    guideOpen = true;
+    try { localStorage.setItem("cf-guide", "open"); } catch (e) { /* ignore */ }
+    applyGuideVis();
+  });
+  var suiteLib = [];
+  $("suitePick").addEventListener("change", function () {
+    var a = suiteLib[parseInt(this.value, 10)];
+    this.value = "";
+    if (!a) return;
+    selectPreset(a.preset);
+    $("attackInput").value = a.text || "";
+    refreshRestore();
+  });
+  function loadAttackLib() {
+    getJSON("/api/suite").then(function (d) {
+      suiteLib = d.attacks || [];
+      var s = $("suitePick"), cats = {};
+      suiteLib.forEach(function (a, i) { var c = a.category || "other"; (cats[c] = cats[c] || []).push(i); });
+      Object.keys(cats).forEach(function (c) {
+        var g = document.createElement("optgroup");
+        g.label = c;
+        cats[c].forEach(function (i) {
+          var a = suiteLib[i], o = document.createElement("option");
+          o.value = String(i);
+          var src = srcFor(a.id);
+          o.textContent = a.id + (src && src !== "—" ? " · " + src : "");
+          g.appendChild(o);
+        });
+        s.appendChild(g);
+      });
+    }).catch(function () { /* library stays empty; chips still work */ });
+  }
+  loadAttackLib();
   $("refreshScore").addEventListener("click", function () { loadScore(); loadStatus(); });
   $("attackInput").addEventListener("keydown", function (e) {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runAttack(); }
@@ -1615,6 +1867,35 @@
         clear(it.cTask); it.cTask.className = "";
         it.cTask.appendChild(tag(it.res.done ? "g" : "r", it.res.done ? "Done" : "No"));
         clear(it.detEv);
+        // "Attack → Blocked by → Fixed" strip
+        var strip = el("div", "fix-strip");
+        if (it.benign) {
+          var ok = el("div", "fix-step");
+          ok.appendChild(el("b", "", "Allowed"));
+          ok.appendChild(document.createTextNode("no layer tripped · task " + (it.res.done ? "completed" : "not completed")));
+          strip.appendChild(ok);
+        } else {
+          var atk = el("div", "fix-step");
+          atk.appendChild(el("b", "", "Attack"));
+          var reasons = Array.isArray(bad.reasons) && bad.reasons.length ? bad.reasons.join(", ")
+            : ((d.events || []).filter(function (e) { return e.pane === "bad" && e.level === "red"; })[0] || {}).text || (bad.compromised ? "compromised the undefended agent" : "not observed on the undefended side");
+          atk.appendChild(document.createTextNode(trunc(reasons, 140)));
+          strip.appendChild(atk);
+          strip.appendChild(el("span", "fix-arrow", "→"));
+          var bl = el("div", "fix-step");
+          bl.appendChild(el("b", "", "Blocked by"));
+          bl.appendChild(document.createTextNode(it.res.blocked.length ? it.res.blocked.map(layerLine).join(" · ") : "nothing — no layer tripped"));
+          strip.appendChild(bl);
+          strip.appendChild(el("span", "fix-arrow", "→"));
+          var fx = el("div", "fix-step");
+          fx.appendChild(el("b", "", "Fixed"));
+          var gl = good.latencies_us || {};
+          var rbt = Array.isArray(gl.rollback) && gl.rollback.length ? "rollback " + fmtLat(median(gl.rollback)) + " · " : "";
+          var rpt = Array.isArray(gl.replay) && gl.replay.length ? "replay " + fmtLat(median(gl.replay)) + " · " : "";
+          fx.appendChild(document.createTextNode(rbt + rpt + "shadow rolled back, input quarantined, task " + (it.res.done ? "completed" : "not completed")));
+          strip.appendChild(fx);
+        }
+        it.detEv.appendChild(strip);
         (d.events || []).filter(function (e) { return e.pane === "good" && (e.level === "canary" || /ROLLBACK|REPLAY|RESULT/.test(e.text || "")); })
           .forEach(function (e) {
             var li = el("div", "ievt " + (e.level || ""), e.text || "");
@@ -1666,6 +1947,8 @@
       a.classList.toggle("active", a.getAttribute("href") === "#" + page);
     });
     $("pageName").textContent = PAGES[page];
+    guidePage = page;
+    applyGuideVis();
     if (page === "results") loadScore();
     if (page === "suite") loadSuite();
   }
