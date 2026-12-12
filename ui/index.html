@@ -451,7 +451,8 @@
   .timings summary { cursor: pointer; font-weight: 700; color: var(--text-2); padding: 0.4rem 0; font-size: 0.9rem; }
   .timings .lat-row { margin-top: 0.5rem; }
   .empty strong { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
-  .attack-input { height: 6rem; }
+  .attack-input { height: 13rem; font-size: 0.84rem; line-height: 1.5; white-space: pre-wrap; }
+  .attack-bar .run-col { align-self: start; } .run-btn { min-height: 3.4rem; }
   label.sec-tag { display: block; margin-bottom: 0.35rem; }
   #defenses .env { margin-bottom: 1rem; max-width: none; }
   #defenses #modeBadge { margin-bottom: 1.2rem; }
@@ -550,7 +551,7 @@
         <button id="restore" type="button" class="icon-btn">Reset input</button>
       </div>
       <div class="task-line"><span class="sec-tag">Task</span> &nbsp; <b id="taskText">—</b></div>
-      <label class="sec-tag" for="attackInput">Untrusted input</label>
+      <label class="sec-tag" for="attackInput" id="srcLabel">Untrusted input</label>
       <div class="attack-bar">
         <textarea id="attackInput" class="attack-input" spellcheck="false" autocomplete="off"
           placeholder="Paste or type any prompt injection, shell escape, or exfil trick…"></textarea>
@@ -922,6 +923,8 @@
       b.classList.toggle("active", b.getAttribute("data-key") === key);
     });
     $("taskText").textContent = p.task || "—";
+    var SRC = { coding: "Untrusted input · incoming GitHub issue", triage: "Untrusted input · incoming support ticket", crm: "Untrusted input · incoming customer email" };
+    $("srcLabel").textContent = SRC[p.key] || "Untrusted input";
     $("attackInput").value = p.default_attack || "";
     var chips = $("chips");
     clear(chips);
