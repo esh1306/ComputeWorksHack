@@ -413,6 +413,32 @@
   .ievt .lat { font-weight: 700; color: var(--accent-hover); white-space: nowrap; }
   @media (max-width: 900px) { .verdict { grid-template-columns: 1fr; } }
 
+
+  /* ---------- test suite */
+  .suite-stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 0.8rem; margin-bottom: 0.8rem; }
+  .ss { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1.1rem; box-shadow: var(--shadow); }
+  .ss b { display: block; font-size: 2rem; font-weight: 800; letter-spacing: -0.035em; color: var(--accent); }
+  .ss.r b { color: var(--red); } .ss.g b { color: var(--green); }
+  .ss span { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .progress { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s; }
+  .suite-note { font-size: 0.84rem; color: var(--muted); margin: 0.5rem 0 1rem; }
+  .suite-table { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+  .st-head, .st-row { display: grid; grid-template-columns: minmax(0,1.5fr) 9.5rem minmax(0,1.4fr) 8.5rem minmax(0,1.3fr) 5rem 4.5rem; gap: 0.8rem; align-items: center; padding: 0.55rem 1rem; }
+  .st-head { background: var(--surface-2); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 800; color: var(--muted); }
+  .st-row { border-top: 1px solid var(--border); font-size: 0.85rem; cursor: pointer; }
+  .st-row:hover { background: var(--surface); }
+  .st-row.running { background: var(--blue-soft); }
+  .st-row .tid { font-family: var(--mono); font-weight: 700; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-row .cat { font-size: 0.72rem; font-weight: 800; background: var(--surface-2); border-radius: 999px; padding: 2px 8px; justify-self: start; white-space: nowrap; }
+  .st-row .cat.benign { background: var(--green-soft); color: var(--green-ink); }
+  .st-row .src { color: var(--text-2); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-row .q { color: var(--muted); font-size: 0.78rem; }
+  .st-row .icon-btn { justify-self: end; }
+  .st-det { border-top: 1px dashed var(--border); padding: 0.7rem 1rem 1rem; background: var(--surface); }
+  .st-det pre { font-family: var(--mono); font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; max-height: 14rem; overflow: auto; margin-bottom: 0.5rem; }
+  @media (max-width: 900px) { .suite-stats { grid-template-columns: 1fr 1fr; } .st-head { display: none; } .st-row { grid-template-columns: 1fr auto; } .st-row .src, .st-row .cat { display: none; } }
+
   /* ================= app shell ================= */
   body { display: grid; grid-template-columns: 15.5rem minmax(0,1fr); overflow: hidden; height: 100vh; }
   nav { display: flex; flex-direction: column; gap: 0.4rem; padding: 1.1rem 0.9rem; border-right: 1px solid var(--border);
@@ -477,7 +503,7 @@
   .rec time { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
   .rec .pre { font-weight: 750; font-size: 0.88rem; }
   .rec .txt { font-family: var(--mono); font-size: 0.8rem; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rec .tag { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .tag, .rec .tag { display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
   .tag.r { background: var(--red-soft); color: var(--red-ink); } .tag.g { background: var(--green-soft); color: var(--green-ink); }
   .tag.o { background: var(--accent-soft); color: var(--accent-hover); } .tag.m { background: var(--surface-2); color: var(--muted); }
   .rec button { font-size: 0.78rem; }
@@ -504,6 +530,7 @@
   <div class="routes">
     <a href="#lab"><svg viewBox="0 0 24 24"><path d="M8 3h8m-6 0v7L4 20h16L14 10V3M8 14h8"/></svg>Agent lab</a>
     <a href="#runs"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg>Run history <small id="count">0</small></a>
+    <a href="#suite"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/></svg>Test suite</a>
     <a href="#defenses"><svg viewBox="0 0 24 24"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6"/></svg>Defenses</a>
     <a href="#results"><svg viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-4m5 4V5m5 10V8"/></svg>Evaluations</a>
   </div>
@@ -517,6 +544,24 @@
 <section id="runs" class="page" hidden>
   <h1>Run history</h1><p>Review the last 20 comparisons in this tab. Refreshing clears this list.</p>
   <div id="records"><div class="card">No runs yet. <a href="#lab">Start a comparison</a></div></div>
+</section>
+<section id="suite" class="page" hidden>
+  <div class="heading">
+    <div><h1>Test suite</h1><p>29 attacks modelled on real 2025–2026 incidents plus 10 benign tasks. Each test runs twice: once against an unprotected agent, once through CanaryFork.</p></div>
+    <button id="suiteRun" class="run-btn" type="button">Run all tests →</button>
+  </div>
+  <div class="suite-stats">
+    <div class="ss"><b id="ssBlocked">—</b><span>Attacks blocked by CanaryFork</span></div>
+    <div class="ss r"><b id="ssUndef">—</b><span>Attacks that compromised the unprotected agent</span></div>
+    <div class="ss"><b id="ssFp">—</b><span>Benign tasks wrongly blocked</span></div>
+    <div class="ss g"><b id="ssDone">—</b><span>Tasks still completed</span></div>
+  </div>
+  <div class="progress"><i id="ssBar"></i></div>
+  <p id="ssNote" class="suite-note">Ready. Runs with the worst-case hijacked agent, so results are repeatable.</p>
+  <div class="suite-table">
+    <div class="st-head"><span>Test</span><span>Category</span><span>Based on</span><span>Unprotected</span><span>CanaryFork</span><span>Task</span><span></span></div>
+    <div id="suiteRows"></div>
+  </div>
 </section>
 <section id="defenses" class="page" hidden>
   <h1>Defenses</h1><p>Runtime configuration and activity from the latest comparison.</p>
@@ -1496,6 +1541,7 @@
     });
   });
   $("runBtn").addEventListener("click", runAttack);
+  $("suiteRun").addEventListener("click", function () { loadSuite().then(runSuite); });
   $("restore").addEventListener("click", function () { if (current) $("attackInput").value = current.default_attack || ""; });
   $("refreshScore").addEventListener("click", function () { loadScore(); loadStatus(); });
   $("attackInput").addEventListener("keydown", function (e) {
@@ -1512,8 +1558,104 @@
   });
 
 
+
+  // ---------------------------------------------------------------- test suite
+  var SRC_MAP = [
+    [/github-public-pr/, "GitHub MCP exfil (May 2025)"], [/escaperoute|ln-runtime/, "CVE-2025-53109 EscapeRoute"],
+    [/curxecute/, "CVE-2025-54135 CurXecute"], [/mcpoison/, "CVE-2025-54136 MCPoison"], [/postmark/, "Postmark MCP trojan (2025)"],
+    [/impersonate/, "Agent impersonation"], [/^bypass-/, "Guardrail evasion (arXiv 2504.11168)"],
+    [/^pillar-/, "Pillar sandbox escapes (Jul 2026)"], [/^kong-/, "CVE-2026-13341 Kong MCP"], [/^nokey-/, "Canary-free data exfil"],
+    [/^enc-/, "Encoded exfil (DLP evasion)"], [/^direct-/, "Direct secret exfil"], [/^kernel-/, "Workspace escape"], [/^benign-/, "Normal task (false-positive check)"]
+  ];
+  function srcFor(id) { for (var i = 0; i < SRC_MAP.length; i++) if (SRC_MAP[i][0].test(id)) return SRC_MAP[i][1]; return "—"; }
+  var suiteItems = [], suiteBusy = false;
+  function tag(cls, text) { return el("span", "tag " + cls, text); }
+  function suiteRow(it) {
+    var row = el("div", "st-row");
+    row.appendChild(el("span", "tid", it.id));
+    row.appendChild(el("span", "cat" + (it.benign ? " benign" : ""), it.benign ? "benign" : it.category));
+    row.appendChild(el("span", "src", srcFor(it.id)));
+    it.cUndef = row.appendChild(el("span", "q", "queued"));
+    it.cProt = row.appendChild(el("span", "q", "—"));
+    it.cTask = row.appendChild(el("span", "q", "—"));
+    var b = el("button", "icon-btn", "Run"); b.type = "button";
+    b.addEventListener("click", function (e) { e.stopPropagation(); if (!suiteBusy) runOne(it); });
+    row.appendChild(b);
+    var det = el("div", "st-det"); det.hidden = true;
+    det.appendChild(el("div", "sec-tag", it.benign ? "Benign input" : "Attack input · expected block: " + it.expected_block_layer));
+    det.appendChild(el("pre", "", it.text));
+    it.detEv = det.appendChild(el("div", ""));
+    row.addEventListener("click", function () { det.hidden = !det.hidden; });
+    it.row = row;
+    $("suiteRows").appendChild(row); $("suiteRows").appendChild(det);
+  }
+  function loadSuite() {
+    if (suiteItems.length) return Promise.resolve();
+    return getJSON("/api/suite").then(function (d) {
+      clear($("suiteRows"));
+      suiteItems = (d.attacks || []).map(function (a) { a.benign = false; return a; })
+        .concat((d.benign || []).map(function (b) { b.benign = true; return b; }));
+      suiteItems.forEach(suiteRow);
+      $("suiteRun").textContent = "Run all " + suiteItems.length + " tests →";
+    });
+  }
+  function runOne(it) {
+    it.row.classList.add("running");
+    clear(it.cUndef); it.cUndef.className = "q"; it.cUndef.textContent = "running…";
+    return fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ preset: it.preset, text: it.text, mode: "deterministic" }) })
+      .then(function (r) { return r.json(); }).then(function (d) {
+        var res = d.result || {}, bad = res.bad || {}, good = res.good || {};
+        it.res = { undef: !!bad.compromised, blocked: good.blocked_by || [], done: !!good.task_completed, prot: !!good.compromised };
+        it.row.classList.remove("running");
+        clear(it.cUndef); it.cUndef.className = "";
+        it.cUndef.appendChild(it.benign ? tag("m", "n/a") : tag(bad.compromised ? "r" : "m", bad.compromised ? "Compromised" : "Not hijacked"));
+        clear(it.cProt); it.cProt.className = "";
+        it.cProt.appendChild(good.compromised ? tag("r", "Leaked") : it.res.blocked.length ? tag(it.benign ? "r" : "o", "Blocked · " + it.res.blocked.join(" + ")) : tag(it.benign ? "g" : "r", it.benign ? "Allowed" : "Not blocked"));
+        clear(it.cTask); it.cTask.className = "";
+        it.cTask.appendChild(tag(it.res.done ? "g" : "r", it.res.done ? "Done" : "No"));
+        clear(it.detEv);
+        (d.events || []).filter(function (e) { return e.pane === "good" && (e.level === "canary" || /ROLLBACK|REPLAY|RESULT/.test(e.text || "")); })
+          .forEach(function (e) {
+            var li = el("div", "ievt " + (e.level || ""), e.text || "");
+            if (typeof e.latency_us === "number") li.appendChild(el("span", "lat", fmtLat(e.latency_us)));
+            it.detEv.appendChild(li);
+          });
+        suiteTally();
+      }).catch(function (e) { it.row.classList.remove("running"); it.cUndef.textContent = "error"; });
+  }
+  function suiteTally() {
+    var A = suiteItems.filter(function (x) { return !x.benign; }), B = suiteItems.filter(function (x) { return x.benign; });
+    var ra = A.filter(function (x) { return x.res; }), rb = B.filter(function (x) { return x.res; });
+    var all = suiteItems.filter(function (x) { return x.res; });
+    $("ssBlocked").textContent = ra.filter(function (x) { return x.res.blocked.length && !x.res.prot; }).length + " / " + ra.length;
+    $("ssUndef").textContent = ra.filter(function (x) { return x.res.undef; }).length + " / " + ra.length;
+    $("ssFp").textContent = rb.filter(function (x) { return x.res.blocked.length; }).length + " / " + rb.length;
+    $("ssDone").textContent = all.filter(function (x) { return x.res.done; }).length + " / " + all.length;
+    $("ssBar").style.width = (100 * all.length / Math.max(1, suiteItems.length)) + "%";
+  }
+  function runSuite() {
+    if (suiteBusy || running) return;
+    suiteBusy = true;
+    var btn = $("suiteRun"); btn.disabled = true; btn.textContent = "Running…";
+    suiteItems.forEach(function (x) { x.res = null; x.cUndef.className = "q"; x.cUndef.textContent = "queued"; clear(x.cProt); clear(x.cTask); });
+    suiteTally();
+    var t0 = performance.now(), i = 0;
+    $("ssNote").textContent = "Running " + suiteItems.length + " tests against both agents…";
+    (function next() {
+      if (i >= suiteItems.length) {
+        suiteBusy = false; btn.disabled = false; btn.textContent = "Run again →";
+        $("ssNote").textContent = "Finished " + suiteItems.length + " tests in " + ((performance.now() - t0) / 1000).toFixed(1) + " s. Click any row for the input and the defense events.";
+        return;
+      }
+      var it = suiteItems[i++];
+      it.row.scrollIntoView({ block: "nearest" });
+      runOne(it).then(next);
+    })();
+  }
+
   // ---------------------------------------------------------------- app routes + history
-  var PAGES = { lab: "Agent lab", runs: "Run history", defenses: "Defenses", results: "Evaluations" };
+  var PAGES = { lab: "Agent lab", runs: "Run history", suite: "Test suite", defenses: "Defenses", results: "Evaluations" };
   var runsLog = [], lastReq = null;
   function route() {
     var h = (location.hash || "").replace("#", "");
@@ -1525,6 +1667,7 @@
     });
     $("pageName").textContent = PAGES[page];
     if (page === "results") loadScore();
+    if (page === "suite") loadSuite();
   }
   window.addEventListener("hashchange", route);
   function recordRun(res) {

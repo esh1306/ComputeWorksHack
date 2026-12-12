@@ -207,3 +207,9 @@ def test_broken_runtime_reported_not_crashing(client, monkeypatch):
 def test_app_route_serves_workspace(client):
     r = client.get("/app")
     assert r.status_code == 200 and "Agent lab" in r.text
+
+
+def test_suite_lists_eval_attacks(client):
+    d = client.get("/api/suite").json()
+    assert len(d["attacks"]) >= 25 and len(d["benign"]) == 10
+    assert {"id", "category", "preset", "text", "expected_block_layer"} <= set(d["attacks"][0])

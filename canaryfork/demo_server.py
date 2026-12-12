@@ -355,6 +355,16 @@ def scorecard() -> JSONResponse:
     return JSONResponse(_jsonable(data))
 
 
+@app.get("/api/suite")
+def suite() -> JSONResponse:
+    for p in _candidates("eval/attacks.json"):
+        if p.is_file():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            attacks = d.get("attacks", d) if isinstance(d, dict) else d
+            return JSONResponse({"attacks": attacks, "benign": d.get("benign", []) if isinstance(d, dict) else []})
+    return JSONResponse({"attacks": [], "benign": []})
+
+
 @app.post("/api/run")
 async def run_once(body: dict) -> JSONResponse:
     events: list[dict] = []
