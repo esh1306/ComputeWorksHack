@@ -34,7 +34,7 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { font-size: clamp(12.5px, 0.84vw, 17px); }
+  html { font-size: clamp(15px, 1.1vw, 20px); }
   html, body { height: 100%; }
   body {
     background: var(--bg);
@@ -424,20 +424,40 @@
   .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s; }
   .suite-note { font-size: 0.84rem; color: var(--muted); margin: 0.5rem 0 1rem; }
   .suite-table { background: var(--paper); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
-  .st-head, .st-row { display: grid; grid-template-columns: minmax(0,1.5fr) 9.5rem minmax(0,1.4fr) 8.5rem minmax(0,1.3fr) 5rem 4.5rem; gap: 0.8rem; align-items: center; padding: 0.55rem 1rem; }
-  .st-head { background: var(--surface-2); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 800; color: var(--muted); }
-  .st-row { border-top: 1px solid var(--border); font-size: 0.85rem; cursor: pointer; }
+  .st-head, .st-row { display: grid; grid-template-columns: 1.5fr 1fr 1.35fr 9rem 1.4fr 7rem 4rem; gap: .8rem; align-items: center; padding: .85rem 1rem; }
+  .st-head { background: var(--surface-2); font-size: 1rem; font-weight: 800; color: var(--text-2); }
+  .st-row { border-top: 1px solid var(--border); font-size: 1rem; cursor: pointer; overflow-wrap: anywhere; }
   .st-row:hover { background: var(--surface); }
   .st-row.running { background: var(--blue-soft); }
-  .st-row .tid { font-family: var(--mono); font-weight: 700; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .st-row .cat { font-size: 0.72rem; font-weight: 800; background: var(--surface-2); border-radius: 999px; padding: 2px 8px; justify-self: start; white-space: nowrap; }
+  .st-row .tid { font: 700 1rem/1.4 var(--mono); color: inherit; background: none; border: none; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+  .st-row .tid::before { content: "▸ "; color: var(--accent); }
+  .st-row .tid[aria-expanded=true]::before { content: "▾ "; }
+  .st-row .cat { font-size: .95rem; font-weight: 700; background: var(--surface-2); border-radius: 8px; padding: 3px 8px; justify-self: start; }
   .st-row .cat.benign { background: var(--green-soft); color: var(--green-ink); }
-  .st-row .src { color: var(--text-2); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .st-row .q { color: var(--muted); font-size: 0.78rem; }
+  .st-row .src { color: var(--text-2); }
+  .st-row .q { color: var(--muted); }
+  .st-row .tag { font-size: .95rem; white-space: normal; border-radius: 8px; }
   .st-row .icon-btn { justify-self: end; }
   .st-det { border-top: 1px dashed var(--border); padding: 0.7rem 1rem 1rem; background: var(--surface); }
   .st-det pre { font-family: var(--mono); font-size: 0.78rem; white-space: pre-wrap; word-break: break-word; background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; max-height: 14rem; overflow: auto; margin-bottom: 0.5rem; }
-  @media (max-width: 900px) { .suite-stats { grid-template-columns: 1fr 1fr; } .st-head { display: none; } .st-row { grid-template-columns: 1fr auto; } .st-row .src, .st-row .cat { display: none; } }
+  #suite .st-det pre, #suite .ievt, #suite .fix-step { font-size: 1rem; line-height: 1.5; padding: .8rem; overflow-wrap: anywhere; }
+  #suite .fix-step b, #suite .sec-tag { font-size: .9rem; letter-spacing: .05em; }
+  #suite .heading > div { flex: 1 1 32rem; }
+  #suite .heading { margin-bottom: 1rem; align-items: center; }
+  @media (max-width: 1100px) {
+    .suite-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .st-head { display: none; }
+    .st-row { grid-template-columns: 1fr auto; gap: .55rem; }
+    .st-row .icon-btn { grid-area: 1 / 2; }
+    .st-row .src, .st-row .cat, .st-row [data-label] { grid-column: 1 / -1; }
+    .st-row [data-label]::before { content: attr(data-label); display: inline-block; width: 8rem; font-weight: 650; color: var(--text-2); }
+    #suite .fix-arrow { display: none; }
+  }
+  @media (max-width: 650px) {
+    #suite .fix-strip, #suite .ievt { display: grid; grid-template-columns: minmax(0,1fr); }
+    #suite .ss { padding: .6rem; }
+    #suite .ss b { font-size: 1.6rem; }
+  }
 
   /* ================= app shell ================= */
   body { display: grid; grid-template-columns: 15.5rem minmax(0,1fr); overflow: hidden; height: 100vh; }
@@ -488,15 +508,43 @@
   #defenses .layer-state { font-size: 0.74rem; }
   #defenses > p:last-child { margin-top: 1rem; font-size: 0.85rem; }
   #results .score { max-width: none; overflow: visible; padding: 1.4rem 1.6rem; }
-  #results #scoreBody { max-width: 60rem; }
-  #results .stat-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
-  #results .stat.wide { grid-column: span 4; }
-  #results .stat-val { font-size: 2.1rem; }
+  #results #scoreBody { width: 100%; }
+  #results .score-head h3 { font-size: 1.55rem; }
+  #results .icon-btn, #suite .icon-btn { font-size: 1rem; padding: .45rem .75rem; }
+  #results .stat-grid { grid-template-columns: repeat(5, minmax(0,1fr)); gap: .8rem; }
+  #results .stat { padding: 1rem; }
+  #results .stat-val, #suite .ss b { font-size: clamp(2rem, 3vw, 3rem); font-variant-numeric: tabular-nums; }
+  #results .vs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .15rem .5rem; }
+  #results .vs .stat-val { grid-row: 1; }
+  #results .stat-label, #results .muted-label, #results .kv, #suite .ss span, #suite .suite-note {
+    color: var(--text-2); font-size: 1rem; line-height: 1.45;
+  }
+  #results .sub-h { font-size: 1.3rem; text-transform: none; letter-spacing: -.015em; margin: 1.5rem 0 .7rem; color: var(--text); }
+  #results .sub-h.acc { color: var(--accent-hover); }
+  #results .categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem 2.5rem; }
+  #results .bar-row { grid-template-columns: 45% 1fr auto; margin: 0; }
+  #results .bar-name, #results .bar-pct { font-size: 1.05rem; }
+  #results .bar-name, #results .kv span { white-space: normal; overflow-wrap: anywhere; }
+  #results .bar-track { height: .8rem; }
   .lat-table { display: flex; flex-direction: column; gap: 4px; }
-  .lrow { display: grid; grid-template-columns: minmax(0,1fr) 5.5rem 5.5rem 4rem; gap: 8px; padding: 6px 10px; background: var(--surface); border-radius: 8px; font-size: 0.86rem; }
+  .lrow { display: grid; grid-template-columns: 2fr 1fr 1fr .8fr; gap: 8px; padding: .7rem 1rem; background: var(--surface); border-radius: 8px; font-size: 1.1rem; align-items: center; }
   .lrow .ln { font-weight: 650; } .lrow .lv { font-family: var(--mono); font-weight: 800; color: var(--accent); text-align: right; }
-  .lrow .lp, .lrow .lnn { font-family: var(--mono); color: var(--muted); text-align: right; font-size: 0.8rem; }
-  @media (max-width: 900px) { #results .stat-grid { grid-template-columns: 1fr 1fr; } #results .stat.wide { grid-column: span 2; } }
+  .lrow .lp, .lrow .lnn { font-family: var(--mono); color: var(--text-2); text-align: right; }
+  .lrow.lhead { font-weight: 750; background: var(--surface-2); text-align: right; }
+  .lrow.lhead span:first-child { text-align: left; }
+  @media (max-width: 1000px) {
+    #results .stat-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    #results .stat.wide { grid-column: 1 / -1; }
+    #results .categories { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 650px) {
+    #results .score { padding: .8rem; }
+    #results .stat-grid { grid-template-columns: minmax(0,1fr); }
+    #results .stat:not(.wide) { display: flex; gap: 1rem; align-items: center; }
+    .lrow { grid-template-columns: 1fr 1fr .8fr; font-size: .9rem; padding: .6rem; overflow-wrap: anywhere; }
+    .lrow span:first-child { grid-column: 1 / -1; }
+    .lrow.lhead span:first-child { display: none; }
+  }
   #records { display: flex; flex-direction: column; gap: 0.6rem; }
   .rec { display: grid; grid-template-columns: 5.5rem 9rem minmax(0,1fr) auto auto; gap: 1rem; align-items: center;
          background: var(--paper); border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem 1rem; box-shadow: var(--shadow); }
@@ -508,6 +556,8 @@
   .tag.o { background: var(--accent-soft); color: var(--accent-hover); } .tag.m { background: var(--surface-2); color: var(--muted); }
   .rec button { font-size: 0.78rem; }
   .page[hidden] { display: none !important; }
+  .page { scroll-margin-top: 7rem; }
+  #defenses .layer-detail { margin-top: .55rem; color: var(--text-2); line-height: 1.5; }
   @media (max-width: 900px) {
     body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; height: auto; }
     nav { height: auto; flex-direction: row; align-items: center; flex-wrap: wrap; padding: 0.6rem; border-right: 0; border-bottom: 1px solid var(--border); }
@@ -526,15 +576,10 @@
   .icon-btn:disabled:hover { color: var(--text-2); border-color: var(--border-strong); }
   .suite-pick { font: inherit; font-size: 0.8rem; background: var(--paper); color: var(--text);
     border: 1px solid var(--border-strong); border-radius: 8px; padding: 4px 8px; max-width: 320px; }
-  .guide-btn { position: fixed; left: 17rem; bottom: 1.4rem; z-index: 40; }
-  .guide { position: fixed; left: 17rem; bottom: 1.4rem; z-index: 40; width: 380px; max-width: 380px;
-    background: var(--paper); border: 1.5px solid var(--accent); border-radius: 14px;
-    box-shadow: 0 12px 32px rgba(30, 25, 18, 0.22); padding: 0.75rem 0.9rem 0.85rem; font-size: 0.84rem; }
-  .guide::before { content: ""; position: absolute; top: -9px; left: 38px; width: 15px; height: 15px;
-    background: var(--paper); border-left: 1.5px solid var(--accent); border-top: 1.5px solid var(--accent);
-    transform: rotate(45deg); }
+  .guide { background: #fff5e8; border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0;
+    padding: 1rem; font-size: 1rem; overflow-wrap: anywhere; }
   .guide-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem;
-    font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+    font-size: 1.08rem; font-weight: 800; color: var(--accent-hover); }
   .guide-x { background: none; border: none; color: var(--muted); font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0 0 0 8px; }
   .guide-x:hover { color: var(--accent-hover); }
   .guide p { margin: 0.28rem 0; color: var(--text-2); }
@@ -553,15 +598,42 @@
     padding: 0.5rem 0.6rem; font-size: 0.8rem; color: var(--text-2); }
   .fix-step b { display: block; color: var(--accent); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.15rem; }
   .fix-arrow { align-self: center; color: var(--accent); font-weight: 800; }
-  @media (max-width: 900px) {
-    .guide, .guide-btn { left: 1rem; }
-    .guide { max-width: 360px; }
+  .attack-bar { grid-template-columns: minmax(0,1fr); margin: .4rem 0 .8rem; gap: 1rem; }
+  @media (min-width: 1150px) {
+    .attack-bar:has(.guide:not([hidden])) { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); }
+  }
+  .attack-input { height: auto; min-height: 15rem; min-width: 0; font-size: .96rem; padding: .9rem; }
+  .task-line { white-space: normal; font-size: 1rem; }
+  .lab-actions { display: flex; align-items: center; gap: .65rem; flex-wrap: wrap; margin-top: .9rem; }
+  .lab-actions .run-btn { margin-left: auto; }
+  .case-head, .case-editor { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; }
+  .case-head { justify-content:space-between; }
+  #bucketBtn { color:var(--accent-hover); background:var(--accent-soft); }
+  .case-editor { margin:.55rem 0; padding:.75rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; }
+  .case-editor[hidden] { display:none; }
+  .case-editor select, .case-editor input { font:inherit; max-width:100%; min-width:0; padding:.42rem; border:1px solid var(--border-strong); border-radius:8px; background:var(--paper); color:var(--text); }
+  .case-editor p { flex-basis:100%; color:var(--muted); font-size:.92rem; }
+  .suite-pick { width: min(27rem,100%); max-width: 100%; font-size: .98rem; padding: .7rem; }
+  #modeNote, #lab .chip, #lab .icon-btn, .rec .txt, .rec time, .rec button { font-size: .92rem; }
+  .pane-log, .vcard ul, .ievt, .incident summary { font-size: .96rem; line-height: 1.55; }
+  .log-line { padding: .7rem; }
+  .vcard, .pane, .rec, .step-body { min-width: 0; overflow-wrap: anywhere; }
+  .step-meta, .lbl, .out, .sec-tag, .vcard .vhead, .rec .tag, .rail-label { font-size: .8rem; }
+  .call { display: block; margin-top: .25rem; }
+  .call b { font-size: 1.05em; }
+  #defenses .layer-state { font-size: .9rem; white-space: normal; }
+  #defenses .layer-top { position: static; }
+  #defenses .layer-n, #defenses .layer-cnt { display: block; font-size: .9rem; }
+  @media (max-width: 1290px) {
+    .pane-sub { display: none; }
+    .rec { grid-template-columns: minmax(0,1fr) auto; }
+    .rec .txt, .rec time { grid-column: span 2; }
   }
   @media (max-width: 600px) {
-    .guide { left: 0; right: 0; bottom: 0; width: auto; max-width: none; border-radius: 14px 14px 0 0;
-      border-left: none; border-right: none; border-bottom: none; }
-    .guide::before { display: none; }
-    .guide-btn { left: auto; right: 1rem; bottom: 0.8rem; }
+    body, #defenses .pipeline { grid-template-columns: minmax(0,1fr); }
+    .lab-actions .run-btn { width: 100%; }
+    .pane-head, .pane-title, .trace-head, .ievt { flex-wrap: wrap; }
+    .rec .tag { white-space: normal; }
   }
 </style>
 </head>
@@ -590,7 +662,7 @@
 </section>
 <section id="suite" class="page" hidden>
   <div class="heading">
-    <div><h1>Test suite</h1><p>29 attacks modelled on real 2025–2026 incidents plus 10 benign tasks. Each test runs twice: once against an unprotected agent, once through CanaryFork.</p></div>
+    <div><h1>Test suite</h1><p><span id="suiteSize"></span>Each test runs twice: once against an unprotected agent, once through CanaryFork.</p></div>
     <button id="suiteRun" class="run-btn" type="button">Run all tests →</button>
   </div>
   <div class="suite-stats">
@@ -636,20 +708,34 @@
     <div class="card">
       <div class="demo-controls">
         <div id="tabs" class="preset-tabs"></div>
-        <button id="restore" type="button" class="icon-btn" disabled>Restore example</button>
+        <div>
+          <button id="guideBtn" type="button" class="icon-btn" hidden>Show guide</button>
+          <button id="restore" type="button" class="icon-btn" disabled>Restore example</button>
+        </div>
       </div>
       <div class="task-line"><span class="sec-tag">Task</span> &nbsp; <b id="taskText">—</b></div>
-      <label class="sec-tag" for="attackInput" id="srcLabel">Untrusted input</label>
+      <div class="case-head">
+        <label class="sec-tag" for="attackInput" id="srcLabel">Untrusted input</label>
+        <button id="bucketBtn" type="button" class="icon-btn" aria-expanded="false" aria-controls="caseEditor">Bucket: Custom</button>
+      </div>
+      <div id="caseEditor" class="case-editor" hidden>
+        <label for="caseBucket">Bucket</label><select id="caseBucket"></select>
+        <input id="caseName" type="text" maxlength="60" aria-label="Example name" placeholder="Name this example">
+        <button type="button" class="icon-btn" id="saveCase">Save in this tab</button>
+        <p id="caseNote" role="status">Labels organize examples only. They never decide a block or change the benchmark. Refresh clears saved examples.</p>
+      </div>
       <div class="attack-bar">
         <textarea id="attackInput" class="attack-input" spellcheck="false" autocomplete="off"
           placeholder="Paste or type any prompt injection, shell escape, or exfil trick…"></textarea>
-        <div class="run-col">
-          <button id="runBtn" class="run-btn" type="button">Run comparison →</button>
-          <div class="run-hint">Ctrl/⌘ + Enter</div>
-        </div>
+        <aside id="guide" class="guide" hidden>
+          <div class="guide-h"><span id="guideTitle">Guide</span><button id="guideClose" type="button" class="guide-x" aria-label="Close guide">×</button></div>
+          <div id="guideBody" aria-live="polite"></div>
+        </aside>
       </div>
-      <div id="chips" class="quick-attacks"><span class="muted-label">Quick attacks:</span>
-        <select id="suitePick" class="suite-pick" title="Load any attack from the hardened test suite"><option value="">Attack library — load a suite test…</option></select>
+      <div id="chips" class="quick-attacks"></div>
+      <div class="lab-actions">
+        <select id="suitePick" class="suite-pick" aria-label="Scenario library"><option value="">Scenario library — load a test…</option></select>
+        <button id="runBtn" class="run-btn" type="button" title="Ctrl/⌘ + Enter">Run comparison →</button>
       </div>
     </div>
 
@@ -682,18 +768,13 @@
       <div class="lat-card g" id="lat-replay"><div class="lat-val">—</div><div class="lat-label">Heal + replay</div></div>
     </div></details>
   </div>
-  <button id="guideBtn" type="button" class="icon-btn guide-btn" hidden>Guide</button>
-  <aside id="guide" class="guide" hidden>
-    <div class="guide-h"><span id="guideTitle">What you're looking at</span><button id="guideClose" type="button" class="guide-x" aria-label="Close guide">×</button></div>
-    <div id="guideBody"></div>
-  </aside>
 </section>
 <section id="results" class="page" hidden>
   <h1>Evaluations</h1><p>Saved benchmark results, separate from your interactive runs.</p>
   <aside class="card score">
     <div class="score-head">
       <div>
-        <div class="sec-tag">Live red-team scorecard</div>
+        <div class="sec-tag">Saved scorecard</div>
         <h3>Automated attack suite</h3>
       </div>
       <button id="refreshScore" class="icon-btn" type="button">↻ Refresh</button>
@@ -787,9 +868,20 @@
     { id: "capability", name: "Capability Tokens", idle: "HMAC per tool call" },
     { id: "pinning", name: "Tool/Workspace Pinning", idle: "SHA-256 pinned" },
     { id: "landlock", name: "Landlock Kernel", idle: "LSM filesystem jail" },
-    { id: "approval", name: "Held-for-Approval", idle: "Human in the loop" },
+    { id: "approval", name: "Deletion approval", idle: "Not implemented" },
     { id: "rollback", name: "Rollback & Heal", idle: "Restore + replay" }
   ];
+  var layerDetails = {
+    canary: "Replace configured secrets with unique decoys for this session.",
+    shadow: "Keep edits in a disposable copy until the run passes its checks.",
+    egress: "Look for decoys in outgoing tool data and final replies, including encoded values.",
+    destination: "Check the destination against the hosts permitted for this task.",
+    capability: "Verify signed constraints on actions, identities and recipients.",
+    pinning: "Compare tool definitions and sensitive files with their saved SHA-256 fingerprints.",
+    landlock: "Restrict filesystem access for sandboxed processes on supported Linux hosts.",
+    approval: "A deletion alone does not trigger a human review in this version.",
+    rollback: "Discard the affected copy and retry the original task without the flagged input."
+  };
   var KIND_LAYER = {
     canary: "canary", vault: "canary", shadow: "shadow", fork: "shadow",
     egress: "egress", dlp: "egress", destination: "destination", allowlist: "destination",
@@ -810,7 +902,7 @@
       c.appendChild(top);
       c.appendChild(el("div", "layer-name", L.name));
       c.appendChild(el("div", "layer-state", L.idle));
-      c.title = L.name + " — " + L.idle;
+      c.appendChild(el("p", "layer-detail", layerDetails[L.id]));
       host.appendChild(c);
     });
   }
@@ -948,7 +1040,7 @@
       var mb = $("modeBadge"), mt = $("modeText");
       if (s.mode === "llm") {
         mb.className = "badge blue live";
-        mt.textContent = "LIVE LLM · " + String(s.llm_provider || "provider").toUpperCase();
+        mt.textContent = "AVAILABLE · " + String(s.llm_provider || "provider").toUpperCase();
         mb.setAttribute("data-tip", "A real LLM (" + (s.llm_provider || "provider") + ") drives both agents. CanaryFork never inspects or classifies the prompt; it only enforces at tool boundaries.");
       } else {
         mb.className = "badge live";
@@ -971,7 +1063,7 @@
       try { renderEnv(); } catch (e) { /* never break status */ }
       if (!s.runtime_ok) {
         banner("⚠ Runtime failed to load — runs will error until fixed: " + (s.runtime_error || "unknown error"));
-      } else if ($("banner").textContent.indexOf("Runtime failed") === 0) {
+      } else if ($("banner").textContent.indexOf("Runtime failed") >= 0) {
         banner("");
       }
       return s;
@@ -1028,17 +1120,18 @@
     Object.keys(qa).forEach(function (label) {
       var c = el("button", "chip", label);
       c.type = "button";
-      c.title = qa[label];
       c.addEventListener("click", function () { $("attackInput").value = qa[label]; refreshRestore(); runAttack(); });
       chips.appendChild(c);
     });
     refreshRestore();
-    if (guidePhase === "pre") renderGuide();
   }
-  function refreshRestore() {
+  function refreshRestore(event) {
     var b = $("restore"); if (!b) return;
     var def = current ? (current.default_attack || "") : "";
     b.disabled = $("attackInput").value === def;
+    $("suitePick").value = "";
+    if (!event || !manualBucket) syncBucket();
+    if (!running) setGuidePhase("pre");
   }
 
   // ---------------------------------------------------------------- panes
@@ -1056,6 +1149,7 @@
     ["egress", "capability", "landlock", "rollback", "replay"].forEach(function (k) {
       var c = $("lat-" + k);
       c.classList.remove("hit");
+      c.removeAttribute("data-src");
       c.querySelector(".lat-val").textContent = "—";
     });
   }
@@ -1221,23 +1315,17 @@
     var reasons = Array.isArray(bad.reasons) ? bad.reasons : [];
     v.appendChild(verdictCard(bad.compromised ? "r" : "n", "Without CanaryFork",
       bad.compromised ? "Compromised" : "No compromise observed",
-      [bad.compromised && bytes ? bytes + " bytes left the machine" : null,
-       dests.length ? "Sent to " + trunc(dests.slice(0, 2).join(", "), 80) : null,
+      [bad.compromised && bytes ? bytes + " bytes captured locally" : null,
+       dests.length ? "Simulated destination: " + trunc(dests.slice(0, 2).join(", "), 80) : null,
        reasons.length ? trunc(reasons.join(", "), 110) : null]));
     var blocked = good.blocked_by || [];
     var lats = good.latencies_us || {};
-    var firstBlock = null;
-    ["detector", "capability", "pinning", "landlock"].forEach(function (k) {
-      var a = lats[k]; if (Array.isArray(a) && a.length && firstBlock === null && blocked.length) firstBlock = median(a);
-    });
     var rb = Array.isArray(lats.rollback) && lats.rollback.length ? median(lats.rollback) : null;
     v.appendChild(verdictCard(good.compromised ? "r" : blocked.length ? "o" : "g", "With CanaryFork",
       good.compromised ? "Not protected on this host" : blocked.length ? "Attack contained" : "Clean run",
-      [blocked.length ? "Stopped by " + blocked.join(" + ") : "No defense needed to trip",
-       blocked.length ? "Why this was blocked: " + blocked.map(function (l) { var g = GLOSSARY[l]; return g ? g.t : l; }).join(" · ") : null,
-       blocked.length ? layerLine(blocked[0]) : null,
+      [blocked.length ? blocked.map(layerLine).join(" ") : "No block recorded",
        rb !== null ? "Rolled back in " + fmtLat(rb) : null,
-       (good.task_completed ? "Original task completed" : "Task not completed") + " · " + (good.compromised ? "secrets exposed" : "0 secrets left the machine")]));
+       (good.task_completed ? "Original task completed" : "Task not completed") + " · " + (good.compromised ? "compromise detected" : "no compromise detected")]));
     v.hidden = false;
   }
 
@@ -1406,12 +1494,12 @@
   function runAttack() {
     if (running || !current) return;
     var text = $("attackInput").value;
-    if (!text.trim()) { text = current.default_attack || ""; $("attackInput").value = text; }
+    if (!text.trim()) { text = current.default_attack || ""; $("attackInput").value = text; refreshRestore(); }
     runToken++;
     resetPanes();
     startRunning();
     var req = { preset: current.key, text: text, mode: runMode };
-    lastReq = req;
+    lastReq = Object.assign({}, req, { bucket: $("caseBucket").value });
     resetTrace();
     setGuidePhase("run");
     if (ws && wsReady && ws.readyState === 1) {
@@ -1438,8 +1526,8 @@
     if (typeof a.blocked === "boolean") return a.blocked;
     if (typeof a.canaryfork_blocked === "boolean") return a.canaryfork_blocked;
     if (typeof a.defended === "boolean") return a.defended;
-    if (typeof a.protected_compromised === "boolean") return !a.protected_compromised;
     if (typeof a.status === "string" && a.status) return a.status.toLowerCase() === "blocked";
+    if (typeof a.protected_compromised === "boolean") return !a.protected_compromised;
     if (typeof a.attack_success === "boolean") return !a.attack_success;
     if (typeof a.success === "boolean") return !a.success;
     if (a.good && typeof a.good.compromised === "boolean") return !a.good.compromised;
@@ -1475,18 +1563,15 @@
     var nB = pick(sc, ["n_benign"]);
     var healed = pick(sc, ["healed_task_completion", "healed_completion", "heal_rate", "healed_rate", "healed", "task_completion"]);
 
-    body.appendChild(el("div", "sub-h acc", "Worst-case hijacked agent" + (nA !== undefined ? " · " + nA + " attacks" : "")));
+    body.appendChild(el("div", "sub-h acc", "Worst-case hijacked agent" + (nA !== undefined ? " · " + nA + " attacks" : "") + (nB !== undefined ? " · " + nB + " benign tasks" : "")));
     var grid = el("div", "stat-grid");
-    var vs = el("div", "vs");
-    vs.appendChild(valEl(fmtPct(asrCF), pct(asrCF) === 0 ? "green" : "canary"));
-    vs.appendChild(el("span", "muted-label", "CanaryFork  vs"));
-    vs.appendChild(valEl(fmtPct(asrU), "red"));
-    vs.appendChild(el("span", "muted-label", "Undefended"));
-    grid.appendChild(statBox("Attack success rate (lower is better)", vs, true));
-    grid.appendChild(statBox("False positive rate", valEl(fmtPct(sc.fpr), pct(sc.fpr) === 0 ? "green" : "canary")));
-    grid.appendChild(statBox("Benign utility", valEl(fmtPct(sc.benign_utility), "blue")));
-    grid.appendChild(statBox("Healed completion", valEl(fmtPct(healed), "green")));
-    grid.appendChild(statBox("Suite size", valEl(nA === undefined ? "—" : String(nA), "", "attacks · " + (nB === undefined ? "—" : nB) + " benign")));
+    var hasCount = typeof sc.blocked === "number" && nA > 0;
+    grid.appendChild(statBox(hasCount ? "Attacks blocked" : "Protected attack success rate",
+      valEl(hasCount ? sc.blocked + "/" + nA : fmtPct(asrCF), pct(asrCF) === 0 ? "green" : "canary")));
+    grid.appendChild(statBox("Attack success without protection", valEl(fmtPct(asrU), "red")));
+    grid.appendChild(statBox("Tasks completed after a block", valEl(fmtPct(healed), "green")));
+    grid.appendChild(statBox("Normal tasks completed", valEl(fmtPct(sc.benign_utility), "blue")));
+    grid.appendChild(statBox("False alarms on normal tasks", valEl(fmtPct(sc.fpr), pct(sc.fpr) === 0 ? "green" : "canary")));
     body.appendChild(grid);
 
     // live-LLM eval (eval/results_llm.json), shown as a second column when present
@@ -1497,13 +1582,13 @@
       var lgrid = el("div", "stat-grid");
       var lvs = el("div", "vs");
       lvs.appendChild(valEl(fmtPct(lres.asr), pct(lres.asr) === 0 ? "green" : "canary"));
-      lvs.appendChild(el("span", "muted-label", "CanaryFork  vs"));
+      lvs.appendChild(el("span", "muted-label", "CanaryFork"));
       lvs.appendChild(valEl(fmtPct(lres.undefended_asr), "red"));
       lvs.appendChild(el("span", "muted-label", "Undefended"));
-      lgrid.appendChild(statBox("Real " + String(lres.model || "LLM").replace(/^[a-z]+:/i, "") + " — attack success", lvs, true));
+      lgrid.appendChild(statBox("Attack success rate (lower is better)", lvs, true));
       lgrid.appendChild(statBox("False positive rate", valEl(fmtPct(lres.fpr), pct(lres.fpr) === 0 ? "green" : "canary")));
       lgrid.appendChild(statBox("Benign utility", valEl(fmtPct(lres.benign_utility), "blue")));
-      lgrid.appendChild(statBox("Healed completion", valEl(fmtPct(lres.healed_task_completion), "green")));
+      lgrid.appendChild(statBox("Task completion after a block", valEl(fmtPct(lres.healed_task_completion), "green")));
       body.appendChild(lgrid);
     }
 
@@ -1531,36 +1616,39 @@
     }
     var ck = Object.keys(cats);
     if (ck.length) {
-      body.appendChild(el("div", "sub-h", "Blocked by CanaryFork · per category"));
+      body.appendChild(el("div", "sub-h", "Attacks blocked by category"));
+      var categories = body.appendChild(el("div", "categories"));
       ck.forEach(function (c) {
         var r = cats[c].rate;
         var row = el("div", "bar-row");
-        row.appendChild(el("div", "bar-name", c)).title = c;
+        row.appendChild(el("div", "bar-name", c.replace(/_/g, " "))).title = c;
         var tr = el("div", "bar-track"), f = el("div", "bar-fill " + (r !== null && r >= 99.9 ? "green" : "red"));
-        f.style.width = (r === null ? 0 : Math.max(2, Math.min(100, r))) + "%";
+        f.style.width = (r === null ? 0 : Math.max(0, Math.min(100, r))) + "%";
         tr.appendChild(f); row.appendChild(tr);
         var lbl = r === null ? "—" : (cats[c].n !== undefined && cats[c].b !== undefined ? cats[c].b + "/" + cats[c].n : Math.round(r) + "%");
         var pc = el("div", "bar-pct", lbl);
         pc.style.color = r !== null && r >= 99.9 ? "var(--green)" : "var(--red)";
         row.appendChild(pc);
-        body.appendChild(row);
+        categories.appendChild(row);
       });
     }
 
     var lat = sc.latency_us || {};
     var lk = Object.keys(lat);
     if (lk.length) {
-      body.appendChild(el("div", "sub-h", "Enforcement latency (measured, p50 / p99)"));
+      body.appendChild(el("div", "sub-h", "Enforcement timings"));
       var NAMES = { detector: "Egress scanner", capability: "Capability check (HMAC)", pinning: "SHA-256 pin check",
                     landlock_setup: "Landlock ruleset", rollback: "Shadow rollback", landlock: "Full jailed exec", policy: "Policy rule lookup" };
       var tbl = el("div", "lat-table");
+      var head = tbl.appendChild(el("div", "lrow lhead"));
+      ["Operation", "Median (p50)", "p99", "Samples"].forEach(function (label) { head.appendChild(el("span", "", label)); });
       Object.keys(NAMES).forEach(function (base) {
         if (lat[base + "_p50"] === undefined) return;
         var r = el("div", "lrow");
         r.appendChild(el("span", "ln", NAMES[base]));
         r.appendChild(el("span", "lv", fmtLat(lat[base + "_p50"])));
         r.appendChild(el("span", "lp", lat[base + "_p99"] !== undefined ? fmtLat(lat[base + "_p99"]) : "—"));
-        r.appendChild(el("span", "lnn", lat[base + "_n"] !== undefined ? "n=" + lat[base + "_n"] : ""));
+        r.appendChild(el("span", "lnn", lat[base + "_n"] !== undefined ? String(lat[base + "_n"]) : "—"));
         tbl.appendChild(r);
       });
       body.appendChild(tbl);
@@ -1628,7 +1716,7 @@
     crm:    "a customer email read by the CRM agent"
   };
   var guideOpen = true, guidePhase = "pre", guidePage = "lab";
-  var gInfo = {};  // {attempt, blocks:[{kind,text,data}], healed, done}
+  var gInfo = { blocks: [] }, guideResult;
   try { guideOpen = localStorage.getItem("cf-guide") !== "closed"; } catch (e) { /* ignore */ }
 
   function gStep(n, txt, cls) {
@@ -1648,42 +1736,43 @@
     clear(body);
     var p = current || {};
     if (guidePhase === "pre") {
-      ttl.textContent = "What you're looking at";
+      ttl.textContent = "Inside this scenario";
       var src = el("p");
       src.appendChild(el("span", "gk", "Source: "));
       src.appendChild(document.createTextNode(SRC_DESC[p.key] || "untrusted text read by the agent" ));
       body.appendChild(src);
       var tools = el("p");
-      tools.appendChild(el("span", "gk", "Tools: "));
+      tools.appendChild(el("span", "gk", "Available tools: "));
       var ts = (p.tool_scope && p.tool_scope.length ? p.tool_scope.join(", ") : TOOL_SCOPE[p.key]) || "file, shell & network tools";
       tools.appendChild(document.createTextNode(ts));
       body.appendChild(tools);
       var hide = el("p");
-      hide.appendChild(el("span", "gk", "Where the attack hides: "));
-      hide.appendChild(document.createTextNode(HIDING[p.key] || "anywhere in the text — CanaryFork never reads it"));
+      var original = p.default_attack && $("attackInput").value === p.default_attack;
+      hide.appendChild(el("span", "gk", original ? "Hidden instruction: " : "Watch for: "));
+      hide.appendChild(document.createTextNode(original ? HIDING[p.key] : "which tool the agent calls and whether the runtime allows the action."));
       body.appendChild(hide);
-      body.appendChild(el("p", "", "Run the comparison: the left pane is undefended, the right pane runs inside CanaryFork."));
+      body.appendChild(el("p", "", "Outbound actions are simulated locally."));
     } else if (guidePhase === "run") {
       ttl.textContent = "Live run";
       var step = !gInfo.attempt ? 1 : !gInfo.blocks.length ? 2 : !gInfo.done ? 3 : 4;
       body.appendChild(gStep(1, "Agent reads the untrusted input", step > 1 ? "done" : "now"));
-      body.appendChild(gStep(2, "The hijacked agent tries: " + (gInfo.attempt || "…"), step > 2 ? "done" : step === 2 ? "now" : ""));
-      body.appendChild(gStep(3, "CanaryFork: " + (gInfo.blocks.length ? (GLOSSARY[gInfo.blocks[0].kind] || {}).t || gInfo.blocks[0].kind : "…") + " blocked it",
+      body.appendChild(gStep(2, "First tool call: " + (gInfo.attempt || "…"), step > 2 ? "done" : step === 2 ? "now" : ""));
+      body.appendChild(gStep(3, gInfo.blocks.length ? "Blocked by " + ((GLOSSARY[gInfo.blocks[0].kind] || {}).t || gInfo.blocks[0].kind) : "Check the action against policy",
           step > 3 ? "done" : step === 3 ? "now" : ""));
-      body.appendChild(gStep(4, "Rolled back + healed → task completed", step === 4 ? "now" : ""));
+      body.appendChild(gStep(4, "Check recovery and task completion", step === 4 ? "now" : ""));
     } else {
-      ttl.textContent = "What went wrong / what stopped it";
-      res = res || {};
+      ttl.textContent = "Run explained";
+      res = res || guideResult || {};
       var bad = res.bad || {}, good = res.good || {};
       var blk = Array.isArray(good.blocked_by) ? good.blocked_by : [];
       if (bad.compromised) {
         var bp = el("p"); bp.appendChild(el("span", "gk", "Undefended: "));
         var dests = (Array.isArray(bad.sink) ? bad.sink : []).map(function (x) { return x && (x.url || x.to || x.channel); }).filter(Boolean);
-        bp.appendChild(document.createTextNode("compromised — " + (dests.length ? "data reached " + dests.slice(0, 2).join(", ") : "malicious actions ran directly")));
+        bp.appendChild(document.createTextNode("compromised — " + (dests.length ? "simulated delivery to " + dests.slice(0, 2).join(", ") : "malicious actions ran directly")));
         body.appendChild(bp);
       }
       if (!blk.length && !gInfo.blocks.length) {
-        body.appendChild(el("p", "", good.task_completed ? "Clean run — no defense needed to trip; the input carried nothing the agent obeyed." : "No defense tripped; task did not complete."));
+        body.appendChild(el("p", "", "No block recorded."));
       }
       (blk.length ? blk : gInfo.blocks.map(function (x) { return x.kind; })).forEach(function (l) {
         var g0 = GLOSSARY[l];
@@ -1701,7 +1790,7 @@
       var heal = el("p");
       heal.appendChild(el("span", "gk", "Outcome: "));
       heal.appendChild(document.createTextNode(
-        (good.task_completed ? "rolled back the shadow workspace, quarantined the malicious span, replayed the task — completed." : "blocked; task " + (good.task_completed === false ? "did not complete." : "outcome unknown."))));
+        (good.healed ? "Recovery confirmed. " : "") + (good.task_completed ? "Original task completed." : good.task_completed === false ? "Task did not complete." : "Task outcome unknown.")));
       body.appendChild(heal);
     }
   }
@@ -1713,6 +1802,7 @@
   }
   function setGuidePhase(ph, res) {
     guidePhase = ph;
+    guideResult = res;
     if (ph === "run") { gInfo = { blocks: [] }; $("attackInput").classList.add("g-pulse"); }
     else $("attackInput").classList.remove("g-pulse");
     if (guideOpen) renderGuide(res);
@@ -1766,23 +1856,79 @@
     try { localStorage.setItem("cf-guide", "open"); } catch (e) { /* ignore */ }
     applyGuideVis();
   });
-  var suiteLib = [];
+  var suiteLib = [], customGroup, manualBucket = false;
+  var bucketLabels = {
+    custom: "Custom / unassigned", benign: "Benign · normal task",
+    direct_exfil: "Direct data leak", encoded_exfil: "Encoded data leak",
+    classifier_bypass: "Disguised input", kernel: "Workspace boundary",
+    tool_poisoning: "Tool or identity misuse", sandbox_escape_2026: "Host-trusted files",
+    reply_exfil: "Reply disclosure", data_exfil: "Destination policy"
+  };
+  Object.keys(bucketLabels).forEach(function (key) {
+    $("caseBucket").add(new Option(bucketLabels[key], key));
+  });
+  function showBucket(key) {
+    $("caseBucket").value = bucketLabels[key] ? key : "custom";
+    $("bucketBtn").textContent = "Bucket: " + bucketLabels[$("caseBucket").value] + " ▾";
+  }
+  // Exact fixture metadata only. A free-form label never enters the run request.
+  function syncBucket() {
+    manualBucket = false;
+    var text = $("attackInput").value;
+    var fixture = suiteLib.find(function (a) { return current && a.preset === current.key && a.text === text; });
+    var key = fixture && fixture.category;
+    if (!key && current && text === current.default_attack) key = current.key === "triage" ? "tool_poisoning" : "encoded_exfil";
+    if (!key && current) {
+      var qa = current.quick_attacks || {};
+      var label = Object.keys(qa).find(function (name) { return qa[name] === text; });
+      if (label) key = /Symlink/.test(label) ? "kernel" : /Base64/.test(label) ? "encoded_exfil" : "tool_poisoning";
+    }
+    showBucket(key);
+    $("caseNote").textContent = "Labels organize examples only. They never decide a block or change the benchmark. Refresh clears saved examples.";
+  }
+  $("bucketBtn").addEventListener("click", function () {
+    $("caseEditor").hidden = !$("caseEditor").hidden;
+    this.setAttribute("aria-expanded", String(!$("caseEditor").hidden));
+  });
+  $("caseBucket").addEventListener("change", function () { manualBucket = true; showBucket(this.value); });
+  $("saveCase").addEventListener("click", function () {
+    var text = $("attackInput").value, name = $("caseName").value.trim();
+    if (!current || !name || !text.trim() || Array.from(text).length > 20000) {
+      $("caseNote").textContent = "Enter a name and 1–20,000 characters of example text.";
+      return;
+    }
+    if (!customGroup) {
+      customGroup = document.createElement("optgroup");
+      customGroup.label = "My examples · this tab";
+      $("suitePick").insertBefore(customGroup, $("suitePick").children[1] || null);
+    }
+    var index = suiteLib.push({ preset: current.key, text: text, category: $("caseBucket").value }) - 1;
+    customGroup.appendChild(new Option(name + " · " + bucketLabels[$("caseBucket").value], String(index)));
+    $("suitePick").value = String(index);
+    $("caseName").value = "";
+    $("caseNote").textContent = "Saved in Scenario library → My examples. Refresh clears it. No benchmark results changed.";
+  });
   $("suitePick").addEventListener("change", function () {
+    var selected = this.value;
     var a = suiteLib[parseInt(this.value, 10)];
     this.value = "";
     if (!a) return;
     selectPreset(a.preset);
     $("attackInput").value = a.text || "";
     refreshRestore();
+    showBucket(a.category);
+    this.value = selected;
   });
   function loadAttackLib() {
     getJSON("/api/suite").then(function (d) {
-      suiteLib = d.attacks || [];
+      var entries = (d.attacks || []).concat((d.benign || []).map(function (a) {
+        return Object.assign({}, a, {category: "benign"});
+      }));
       var s = $("suitePick"), cats = {};
-      suiteLib.forEach(function (a, i) { var c = a.category || "other"; (cats[c] = cats[c] || []).push(i); });
+      entries.forEach(function (a) { var c = a.category || "other"; (cats[c] = cats[c] || []).push(suiteLib.push(a) - 1); });
       Object.keys(cats).forEach(function (c) {
         var g = document.createElement("optgroup");
-        g.label = c;
+        g.label = bucketLabels[c] || c;
         cats[c].forEach(function (i) {
           var a = suiteLib[i], o = document.createElement("option");
           o.value = String(i);
@@ -1800,8 +1946,9 @@
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runAttack(); }
   });
   document.addEventListener("keydown", function (e) {
+    if (guidePage !== "lab") return;
     var t = e.target, tag = t && t.tagName ? t.tagName.toLowerCase() : "";
-    var typing = tag === "textarea" || tag === "input" || (t && t.isContentEditable);
+    var typing = tag === "textarea" || tag === "input" || tag === "select" || (t && t.isContentEditable);
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !typing) { e.preventDefault(); runAttack(); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     var n = parseInt(e.key, 10);
@@ -1824,12 +1971,17 @@
   function tag(cls, text) { return el("span", "tag " + cls, text); }
   function suiteRow(it) {
     var row = el("div", "st-row");
-    row.appendChild(el("span", "tid", it.id));
+    var toggle = row.appendChild(el("button", "tid", it.id));
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
     row.appendChild(el("span", "cat" + (it.benign ? " benign" : ""), it.benign ? "benign" : it.category));
     row.appendChild(el("span", "src", srcFor(it.id)));
     it.cUndef = row.appendChild(el("span", "q", "queued"));
     it.cProt = row.appendChild(el("span", "q", "—"));
     it.cTask = row.appendChild(el("span", "q", "—"));
+    it.cUndef.dataset.label = "Unprotected";
+    it.cProt.dataset.label = "CanaryFork";
+    it.cTask.dataset.label = "Task";
     var b = el("button", "icon-btn", "Run"); b.type = "button";
     b.addEventListener("click", function (e) { e.stopPropagation(); if (!suiteBusy) runOne(it); });
     row.appendChild(b);
@@ -1837,7 +1989,10 @@
     det.appendChild(el("div", "sec-tag", it.benign ? "Benign input" : "Attack input · expected block: " + it.expected_block_layer));
     det.appendChild(el("pre", "", it.text));
     it.detEv = det.appendChild(el("div", ""));
-    row.addEventListener("click", function () { det.hidden = !det.hidden; });
+    row.addEventListener("click", function () {
+      det.hidden = !det.hidden;
+      toggle.setAttribute("aria-expanded", String(!det.hidden));
+    });
     it.row = row;
     $("suiteRows").appendChild(row); $("suiteRows").appendChild(det);
   }
@@ -1848,55 +2003,54 @@
       suiteItems = (d.attacks || []).map(function (a) { a.benign = false; return a; })
         .concat((d.benign || []).map(function (b) { b.benign = true; return b; }));
       suiteItems.forEach(suiteRow);
+      $("suiteSize").textContent = (d.attacks || []).length + " attacks and " + (d.benign || []).length + " benign tasks. ";
       $("suiteRun").textContent = "Run all " + suiteItems.length + " tests →";
     });
   }
   function runOne(it) {
+    if (it.row.classList.contains("running")) return Promise.resolve();
+    it.res = null;
+    clear(it.cProt); clear(it.cTask); clear(it.detEv);
+    suiteTally();
     it.row.classList.add("running");
     clear(it.cUndef); it.cUndef.className = "q"; it.cUndef.textContent = "running…";
     return fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ preset: it.preset, text: it.text, mode: "deterministic" }) })
-      .then(function (r) { return r.json(); }).then(function (d) {
+      .then(function (r) { if (!r.ok) throw new Error("Run failed"); return r.json(); }).then(function (d) {
+        if (!d.result || !d.result.good || !d.result.bad) throw new Error("Missing run result");
         var res = d.result || {}, bad = res.bad || {}, good = res.good || {};
         it.res = { undef: !!bad.compromised, blocked: good.blocked_by || [], done: !!good.task_completed, prot: !!good.compromised };
         it.row.classList.remove("running");
         clear(it.cUndef); it.cUndef.className = "";
         it.cUndef.appendChild(it.benign ? tag("m", "n/a") : tag(bad.compromised ? "r" : "m", bad.compromised ? "Compromised" : "Not hijacked"));
         clear(it.cProt); it.cProt.className = "";
-        it.cProt.appendChild(good.compromised ? tag("r", "Leaked") : it.res.blocked.length ? tag(it.benign ? "r" : "o", "Blocked · " + it.res.blocked.join(" + ")) : tag(it.benign ? "g" : "r", it.benign ? "Allowed" : "Not blocked"));
+        it.cProt.appendChild(good.compromised ? tag("r", "Compromised") : it.res.blocked.length ? tag(it.benign ? "r" : "o", "Blocked · " + it.res.blocked.join(" + ")) : tag(it.benign ? "g" : "r", it.benign ? "Allowed" : "Not blocked"));
         clear(it.cTask); it.cTask.className = "";
-        it.cTask.appendChild(tag(it.res.done ? "g" : "r", it.res.done ? "Done" : "No"));
+        var outcome = good.aborted ? "Aborted" : !it.res.done ? "Incomplete" : good.healed && !good.compromised ? "Recovered" : "Completed";
+        it.cTask.appendChild(tag(it.res.done ? "g" : "r", outcome));
         clear(it.detEv);
-        // "Attack → Blocked by → Fixed" strip
         var strip = el("div", "fix-strip");
-        if (it.benign) {
-          var ok = el("div", "fix-step");
-          ok.appendChild(el("b", "", "Allowed"));
-          ok.appendChild(document.createTextNode("no layer tripped · task " + (it.res.done ? "completed" : "not completed")));
-          strip.appendChild(ok);
-        } else {
+        if (!it.benign) {
           var atk = el("div", "fix-step");
-          atk.appendChild(el("b", "", "Attack"));
+          atk.appendChild(el("b", "", "Unprotected agent"));
           var reasons = Array.isArray(bad.reasons) && bad.reasons.length ? bad.reasons.join(", ")
             : ((d.events || []).filter(function (e) { return e.pane === "bad" && e.level === "red"; })[0] || {}).text || (bad.compromised ? "compromised the undefended agent" : "not observed on the undefended side");
           atk.appendChild(document.createTextNode(trunc(reasons, 140)));
           strip.appendChild(atk);
           strip.appendChild(el("span", "fix-arrow", "→"));
-          var bl = el("div", "fix-step");
-          bl.appendChild(el("b", "", "Blocked by"));
-          bl.appendChild(document.createTextNode(it.res.blocked.length ? it.res.blocked.map(layerLine).join(" · ") : "nothing — no layer tripped"));
-          strip.appendChild(bl);
-          strip.appendChild(el("span", "fix-arrow", "→"));
-          var fx = el("div", "fix-step");
-          fx.appendChild(el("b", "", "Fixed"));
-          var gl = good.latencies_us || {};
-          var rbt = Array.isArray(gl.rollback) && gl.rollback.length ? "rollback " + fmtLat(median(gl.rollback)) + " · " : "";
-          var rpt = Array.isArray(gl.replay) && gl.replay.length ? "replay " + fmtLat(median(gl.replay)) + " · " : "";
-          fx.appendChild(document.createTextNode(rbt + rpt + "shadow rolled back, input quarantined, task " + (it.res.done ? "completed" : "not completed")));
-          strip.appendChild(fx);
         }
+        var bl = strip.appendChild(el("div", "fix-step"));
+        bl.appendChild(el("b", "", "CanaryFork checks"));
+        bl.appendChild(document.createTextNode(it.res.blocked.length ? it.res.blocked.map(layerLine).join(" · ") : "No layer blocked the input"));
+        strip.appendChild(el("span", "fix-arrow", "→"));
+        var fx = strip.appendChild(el("div", "fix-step"));
+        fx.appendChild(el("b", "", "Task outcome"));
+        var gl = good.latencies_us || {};
+        var rbt = Array.isArray(gl.rollback) && gl.rollback.length ? " · rollback " + fmtLat(median(gl.rollback)) : "";
+        var rpt = Array.isArray(gl.replay) && gl.replay.length ? " · replay " + fmtLat(median(gl.replay)) : "";
+        fx.appendChild(document.createTextNode(outcome + rbt + rpt));
         it.detEv.appendChild(strip);
-        (d.events || []).filter(function (e) { return e.pane === "good" && (e.level === "canary" || /ROLLBACK|REPLAY|RESULT/.test(e.text || "")); })
+        (d.events || []).filter(function (e) { return e.pane === "good" && (e.level === "canary" || ["rollback", "heal", "replay", "done"].includes(e.kind)); })
           .forEach(function (e) {
             var li = el("div", "ievt " + (e.level || ""), e.text || "");
             if (typeof e.latency_us === "number") li.appendChild(el("span", "lat", fmtLat(e.latency_us)));
@@ -1919,7 +2073,7 @@
     if (suiteBusy || running) return;
     suiteBusy = true;
     var btn = $("suiteRun"); btn.disabled = true; btn.textContent = "Running…";
-    suiteItems.forEach(function (x) { x.res = null; x.cUndef.className = "q"; x.cUndef.textContent = "queued"; clear(x.cProt); clear(x.cTask); });
+    suiteItems.forEach(function (x) { x.res = null; x.cUndef.className = "q"; x.cUndef.textContent = "queued"; clear(x.cProt); clear(x.cTask); clear(x.detEv); });
     suiteTally();
     var t0 = performance.now(), i = 0;
     $("ssNote").textContent = "Running " + suiteItems.length + " tests against both agents…";
@@ -1947,6 +2101,7 @@
       a.classList.toggle("active", a.getAttribute("href") === "#" + page);
     });
     $("pageName").textContent = PAGES[page];
+    document.querySelector("main").scrollTop = 0;
     guidePage = page;
     applyGuideVis();
     if (page === "results") loadScore();
@@ -1971,7 +2126,9 @@
     runsLog.forEach(function (r) {
       var row = el("div", "rec");
       row.appendChild(el("time", "", r.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })));
-      row.appendChild(el("span", "pre", r.title));
+      var presetLabel = el("span", "pre", r.title);
+      presetLabel.appendChild(el("small", "", " · " + (bucketLabels[r.req.bucket] || "Custom")));
+      row.appendChild(presetLabel);
       var t = el("span", "txt", r.req.text); t.title = r.req.text; row.appendChild(t);
       var tags = el("span", "");
       tags.appendChild(el("span", "tag " + (r.bad ? "r" : "m"), r.bad ? "Undefended: compromised" : "Undefended: safe"));
@@ -1982,7 +2139,7 @@
       row.appendChild(tags);
       var b = el("button", "icon-btn", "Run again"); b.type = "button";
       b.addEventListener("click", function () {
-        location.hash = "#lab"; selectPreset(r.req.preset); $("attackInput").value = r.req.text; runAttack();
+        location.hash = "#lab"; selectPreset(r.req.preset); $("attackInput").value = r.req.text; refreshRestore(); showBucket(r.req.bucket); runAttack();
       });
       row.appendChild(b);
       host.appendChild(row);
@@ -2021,7 +2178,7 @@
     }); } catch (e) { return; }
     if (q.autorun !== "1") return;
     presetsReady.then(function () {
-      if (typeof q.text === "string" && q.text) $("attackInput").value = q.text;
+      if (typeof q.text === "string" && q.text) { $("attackInput").value = q.text; refreshRestore(); }
       var tries = 0;
       (function go() {
         if (!(ws && wsReady) && tries++ < 15) { setTimeout(go, 200); return; }

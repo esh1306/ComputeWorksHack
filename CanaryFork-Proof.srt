@@ -1,0 +1,64 @@
+1
+00:00:00,000 --> 00:00:03,009
+We asked an agent to fix a login button.
+
+2
+00:00:03,049 --> 00:00:05,960
+Instead, it also changed VS Code's automation settings.
+
+3
+00:00:06,000 --> 00:00:08,060
+Same issue, with CanaryFork.
+
+4
+00:00:08,099 --> 00:00:11,960
+The file didn't match its approved fingerprint. CanaryFork blocked the change.
+
+5
+00:00:12,000 --> 00:00:14,060
+It discarded the unsafe copy,
+
+6
+00:00:14,099 --> 00:00:17,960
+removed the bad instruction, and finished the login fix.
+
+7
+00:00:18,000 --> 00:00:21,510
+Another test. The agent read a private dummy file.
+
+8
+00:00:21,550 --> 00:00:23,960
+With Landlock, Linux denied access.
+
+9
+00:00:24,000 --> 00:00:27,010
+A prompt filter asks, does this message look suspicious?
+
+10
+00:00:27,050 --> 00:00:29,960
+We check what the agent actually tries to do.
+
+11
+00:00:30,000 --> 00:00:33,759
+Wrap your existing Python tools. Only reading is authorized here.
+
+12
+00:00:33,799 --> 00:00:37,960
+The signed permission check lets the agent read, but blocks publishing.
+
+13
+00:00:38,000 --> 00:00:41,960
+In our simulation, all 29 attacks succeeded without protection.
+
+14
+00:00:42,000 --> 00:00:43,960
+CanaryFork blocked every one.
+
+15
+00:00:44,000 --> 00:00:46,160
+CanaryFork. Block the leak.
+
+16
+00:00:46,200 --> 00:00:47,960
+Finish the task.
+

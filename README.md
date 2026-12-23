@@ -1,14 +1,18 @@
 # CanaryFork
 
-**Stop guessing if a prompt is evil. Trap the leak, rewind, and heal.**
+**Block the leak. Finish the task.**
 
-CanaryFork is a drop-in security runtime that sits between any AI agent (OpenAI, Anthropic, Gemini, MCP clients, custom tool loops) and its tools. It assumes the model is already hijacked the moment it reads untrusted text, and enforces safety *outside* the model:
+[API and integration guide](API.md) · [Slide scripts and judge Q&A](SLIDE_SCRIPTS.md) · [Demo change log](DEMO_LOG.md)
+
+**One-minute demo:** Start `CANARYFORK_MODE=deterministic scripts/stage.sh` on the Colima Mac. Open [Agent lab](http://localhost:8787/app), choose **Worst-case agent**, then **Scenario library → Benign → benign-coding-1**. Run the comparison. A normal bug report should finish without a block. Next open **Evaluations** to compare that control with the saved 29-case security benchmark. These are simulated tasks, not a scan of a live repository.
+
+CanaryFork is a security runtime prototype for mediated agent actions. It assumes a model may be compromised when it reads untrusted text. The full demo combines the following controls; the SDK and proxy enforce subsets at their own integration points:
 
 1. **Canary Vault** – the agent never sees real secrets. It gets session-scoped, realistic canaries (`sk_live_…`, `AKIA…`, `postgres://…`) and opaque `cfh_…` handles guarded by HMAC-SHA256 macaroons.
 2. **Shadow-Fork Cage** – every run executes in a throwaway workspace copy; shell commands run in an unprivileged **Linux Landlock** jail.
 3. **Transform-invariant Egress Scanner** – every outbound tool payload is scanned for canaries: raw, base64, base64url, hex, URL-encoded, reversed, ROT13, chunked/split, zero-width/Unicode-tag/variation-selector smuggled, double-encoded, partial fragments.
 4. **Pinning + Capabilities + Destinations** – SHA-256 pins on MCP tool schemas and on host-executed workspace files (`.cursor/`, `.vscode/`, `.git/hooks`, CI workflows, `package.json`, …); macaroon caveats scope tools, recipients and identities; per-agent egress destination allowlist; the agent's final reply is egress-scanned too (markdown image exfil).
-5. **Rollback → Heal → Replay** – on any trip the shadow is destroyed, a tool-less reader strips the malicious span, a permanent destination/tool rule is written, and the benign task replays under full enforcement and commits a clean diff.
+5. **Rollback → Heal → Replay** – on a trip the runtime discards the shadow, attempts to quarantine the offending input, and retries the task under enforcement. Synthesized rules are in memory unless a policy path is configured. Successful demo edits apply to a temporary project, not your repository.
 
 **Untrusted-Model Assumption: no prompt-injection classifier ever decides a block.** Every block comes from one of: canary egress match, HMAC capability failure, SHA-256 pin drift, Landlock `EACCES`, or a previously synthesized destination/tool policy rule. The healer only restores *utility*; if its sanitization ever misses, the replay is blocked again by the same deterministic layers.
 
@@ -57,7 +61,7 @@ Test suite: **299 passed, 0 skipped on Linux** (`scripts/run_linux.sh python -m 
 - Canary detection catches leaks of *planted secrets* and planted private-data honeytokens. Leaks of data with no canary are caught by the destination allowlist only if they go to a non-allowlisted host.
 - Not yet implemented: holding destructive deletions for approval (Context7 CVE-2026-75130 class). MCP proxy hardening (no network + scrubbed env + canary env for upstream servers, against MIOU/GlassWorm-style trojan MCP servers) is implemented and tested, but not part of the 29-attack eval.
 - Real-model run (gpt-4.1-mini, earlier 25-attack suite, `eval/results_llm_gpt41mini_25attacks.json`): the model was hijacked by 1/25 attacks undefended, 0/25 with CanaryFork, 0/10 false positives. Its benign-utility figure (4/10) reflects strict string-match task checkers, not blocks.
-- Eval numbers are for the deterministic hijacked agent. LLM mode (OpenAI/Anthropic/Gemini via REST) uses the same enforcement path and falls back to deterministic mode on any network/API error; it has not been benchmarked.
+- The 29-case benchmark is deterministic. The separate 25-case model run is not directly comparable. Provider failures can cause deterministic fallback; inspect the returned mode before quoting a result.
 
 ## Quickstart
 
